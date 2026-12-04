@@ -1,0 +1,2471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Personal Portfolio &amp; Admin CMS</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Lora:wght@500;600;700&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: rgba(79, 70, 229, 0.10);
+      --accent-ring: rgba(79, 70, 229, 0.25);
+      --radius-card: 16px;
+      --radius-btn: 10px;
+      --font-heading: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+      --font-body: 'Inter', system-ui, sans-serif;
+    }
+
+    html.dark {
+      --bg: #0b0f19;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #243045;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4, .font-heading {
+      font-family: var(--font-heading);
+      letter-spacing: -0.02em;
+    }
+
+    .surface {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+    }
+
+    .surface-2 {
+      background-color: var(--surface-2);
+      border-radius: var(--radius-btn);
+    }
+
+    .btn-accent {
+      background-color: var(--accent);
+      color: #ffffff;
+      border-radius: var(--radius-btn);
+      transition: transform 0.12s ease, filter 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn-accent:hover { filter: brightness(1.08); }
+    .btn-accent:active { transform: translateY(1px); }
+
+    .btn-outline {
+      background-color: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-btn);
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-outline:hover {
+      background-color: var(--surface-2);
+    }
+
+    .text-accent { color: var(--accent); }
+    .bg-accent { background-color: var(--accent); }
+    .bg-accent-soft { background-color: var(--accent-soft); }
+    .border-theme { border-color: var(--border); }
+    .text-muted { color: var(--muted); }
+
+    .field-input {
+      width: 100%;
+      background-color: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-btn);
+      padding: 0.625rem 0.875rem;
+      font-size: 0.875rem;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .field-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-ring);
+    }
+
+    .nav-pill {
+      color: var(--muted);
+      border-radius: var(--radius-btn);
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .nav-pill:hover {
+      color: var(--text);
+      background-color: var(--surface-2);
+    }
+    .nav-pill.active {
+      color: var(--accent);
+      background-color: var(--accent-soft);
+      font-weight: 600;
+    }
+
+    .glass-nav {
+      background-color: color-mix(in srgb, var(--surface) 84%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .fade-in {
+      animation: fadeIn 0.22s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    #earth-bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.3s ease;
+    }
+    .earth-emblem {
+      position: absolute;
+      right: -8vw;
+      bottom: -14vh;
+      width: min(72vw, 680px);
+      height: min(72vw, 680px);
+      color: var(--accent);
+      opacity: 0.18;
+      border-radius: 9999px;
+      object-fit: cover;
+      animation: earthSlowSpin 120s linear infinite;
+    }
+    html.dark .earth-emblem {
+      opacity: 0.24;
+    }
+    @keyframes earthSlowSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .earth-emblem { animation: none; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Background Earth Image Layer -->
+  <div id="earth-bg-layer" aria-hidden="true">
+    <img id="earth-bg-img" class="earth-emblem" src="/earth-bg.png" alt="" />
+  </div>
+
+  <div id="app" class="flex-1 flex flex-col relative z-10"></div>
+
+  <!-- Modal Root -->
+  <div id="modal-root" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm"></div>
+
+  <!-- Toast Root -->
+  <div id="toast-root" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <script>
+    const APP_MODE = 'server'; // 'standalone' for Canvas preview, 'server' for Python+SQLite backend
+
+    const ACCENT_PRESETS = [
+      { id: 'indigo', name: 'Obsidian Indigo', color: '#4F46E5' },
+      { id: 'emerald', name: 'Emerald Slate', color: '#059669' },
+      { id: 'amber', name: 'Warm Amber', color: '#D97706' },
+      { id: 'rose', name: 'Rose Quartz', color: '#E11D48' },
+      { id: 'teal', name: 'Ocean Teal', color: '#0D9488' },
+      { id: 'slate', name: 'Monochrome Ink', color: '#334155' },
+    ];
+
+    const FONT_PAIRINGS = [
+      { id: 'jakarta', name: 'Plus Jakarta + Inter', desc: 'Clean modern tech', heading: "'Plus Jakarta Sans', 'Inter', sans-serif", body: "'Inter', sans-serif" },
+      { id: 'grotesk', name: 'Space Grotesk + Inter', desc: 'Geometric architectural', heading: "'Space Grotesk', 'Inter', sans-serif", body: "'Inter', sans-serif" },
+      { id: 'editorial', name: 'Playfair Display + Inter', desc: 'Refined editorial serif', heading: "'Playfair Display', Georgia, serif", body: "'Inter', sans-serif" },
+      { id: 'warm', name: 'Lora + DM Sans', desc: 'Warm studio elegance', heading: "'Lora', Georgia, serif", body: "'DM Sans', sans-serif" },
+      { id: 'mono', name: 'JetBrains Mono + Inter', desc: 'Developer precision', heading: "'JetBrains Mono', monospace", body: "'Inter', sans-serif" },
+    ];
+
+    const LAYOUT_OPTIONS = [
+      { id: 'split', name: 'Classic Split', desc: '2-column hero with top navigation' },
+      { id: 'centered', name: 'Centered Editorial', desc: 'Centered hero portrait & spacious flow' },
+      { id: 'sidebar', name: 'Minimal Sidebar', desc: 'Persistent desktop left rail navigation' },
+    ];
+
+    const RADIUS_OPTIONS = [
+      { id: 'sharp', name: 'Sharp', card: '6px', btn: '6px' },
+      { id: 'rounded', name: 'Rounded', card: '16px', btn: '10px' },
+      { id: 'soft', name: 'Soft Pill', card: '24px', btn: '999px' },
+    ];
+
+    const PUBLIC_PAGES = [
+      { id: 'home', label: 'Home', icon: 'home' },
+      { id: 'about', label: 'About', icon: 'user' },
+      { id: 'education', label: 'Education', icon: 'graduation-cap' },
+      { id: 'skills', label: 'Skills', icon: 'layers' },
+      { id: 'projects', label: 'Projects', icon: 'folder-kanban' },
+      { id: 'experience', label: 'Experience', icon: 'briefcase' },
+      { id: 'certificates', label: 'Certificates', icon: 'award' },
+      { id: 'contact', label: 'Contact', icon: 'mail' },
+    ];
+
+    const ADMIN_TABS = [
+      { id: 'overview', label: 'Overview', icon: 'layout-dashboard' },
+      { id: 'profile', label: 'Profile & Home', icon: 'user-circle' },
+      { id: 'about', label: 'About Me', icon: 'file-text' },
+      { id: 'education', label: 'Education', icon: 'graduation-cap' },
+      { id: 'skills', label: 'Skills', icon: 'sliders' },
+      { id: 'projects', label: 'Projects', icon: 'folder-git-2' },
+      { id: 'experience', label: 'Experience', icon: 'briefcase' },
+      { id: 'certificates', label: 'Certificates', icon: 'award' },
+      { id: 'appearance', label: 'Appearance', icon: 'palette' },
+      { id: 'messages', label: 'Messages', icon: 'inbox' },
+      { id: 'security', label: 'Account & Backup', icon: 'shield-check' },
+    ];
+
+    function getDefaultData() {
+      return {
+        profile: {
+          fullName: 'Your Name',
+          initials: 'YN',
+          role: 'Full-Stack Developer & UI Designer',
+          tagline: 'Building thoughtful digital products with clean architecture, accessible interfaces, and measurable impact.',
+          availability: 'Available for select opportunities',
+          location: 'Your City, Country',
+          email: 'hello@yourdomain.com',
+          phone: '+1 (000) 000-0000',
+          resumeUrl: '',
+          avatarUrl: '',
+          linkedinUrl: 'https://linkedin.com/in/yourhandle',
+          websiteUrl: 'https://yourdomain.com',
+          aboutHeadline: 'Turning complex problems into calm, resilient software.',
+          aboutBio: 'Write a concise overview of your background, craft, and the kinds of problems you enjoy solving. You can update every word on this page directly from the Admin Dashboard without touching code.\n\nUse this second paragraph to highlight your engineering philosophy, design principles, or what you are currently focused on learning and building.',
+          highlights: [
+            { id: 'hl-1', label: 'Core Focus', value: 'Web Applications & Design Systems' },
+            { id: 'hl-2', label: 'Work Style', value: 'Remote-First & Async Collaboration' },
+            { id: 'hl-3', label: 'Languages', value: 'English (Fluent)' },
+          ],
+        },
+        settings: {
+          accentColor: '#4F46E5',
+          accentPreset: 'indigo',
+          fontPairing: 'jakarta',
+          layout: 'split',
+          radius: 'rounded',
+          defaultTheme: 'light',
+          showEarthBg: true,
+        },
+        education: [
+          {
+            id: 1,
+            degree: 'B.S. in Computer Science',
+            institution: 'Your University Name',
+            location: 'City, Country',
+            period: '2019 — 2023',
+            grade: 'GPA / Honors (Optional)',
+            description: 'Focused on software engineering, distributed systems, human-computer interaction, and database design.',
+            sort_order: 1,
+          },
+          {
+            id: 2,
+            degree: 'Higher Secondary / Diploma',
+            institution: 'Your College or School',
+            location: 'City, Country',
+            period: '2017 — 2019',
+            grade: 'Distinction',
+            description: 'Completed foundational studies in mathematics, physics, and computer programming.',
+            sort_order: 2,
+          },
+        ],
+        skills: [
+          { id: 1, name: 'TypeScript / JavaScript', category: 'Frontend', level: 92, sort_order: 1 },
+          { id: 2, name: 'React & Modern CSS', category: 'Frontend', level: 90, sort_order: 2 },
+          { id: 3, name: 'Python & REST APIs', category: 'Backend', level: 88, sort_order: 3 },
+          { id: 4, name: 'SQL & Database Design', category: 'Backend', level: 85, sort_order: 4 },
+          { id: 5, name: 'UI/UX & Design Systems', category: 'Design', level: 84, sort_order: 5 },
+          { id: 6, name: 'Docker & Cloud Deployment', category: 'Tools & Cloud', level: 80, sort_order: 6 },
+        ],
+        projects: [
+          {
+            id: 1,
+            title: 'Workspace Analytics Platform',
+            category: 'Full-Stack',
+            summary: 'A responsive SaaS analytics suite with real-time dashboards, role-based access, and automated reporting.',
+            description: 'Describe the problem statement, architecture decisions, key technical challenges, and final results for your project. Edit or replace this entry anytime from the Admin Dashboard.',
+            tags: 'React, Python, SQLite, Tailwind CSS',
+            liveUrl: 'https://example.com/demo',
+            repoUrl: '',
+            imageUrl: '',
+            featured: 1,
+            sort_order: 1,
+          },
+          {
+            id: 2,
+            title: 'Minimal Design System Kit',
+            category: 'Design',
+            summary: 'Accessible component library and token pipeline supporting light/dark themes and responsive layouts.',
+            description: 'Built a cohesive library of 40+ accessible UI primitives with keyboard navigation, semantic color tokens, and automated visual regression tests.',
+            tags: 'Design Tokens, CSS Variables, Accessibility',
+            liveUrl: 'https://example.com/design-system',
+            repoUrl: '',
+            imageUrl: '',
+            featured: 1,
+            sort_order: 2,
+          },
+          {
+            id: 3,
+            title: 'Developer Documentation Portal',
+            category: 'Frontend',
+            summary: 'Fast, searchable technical documentation portal with interactive API examples and versioned guides.',
+            description: 'Designed a clean reading experience with instant client-side search, syntax highlighting, and dark-mode support.',
+            tags: 'HTML5, TypeScript, Search, Performance',
+            liveUrl: 'https://example.com/docs',
+            repoUrl: '',
+            imageUrl: '',
+            featured: 0,
+            sort_order: 3,
+          },
+        ],
+        experience: [
+          {
+            id: 1,
+            role: 'Senior Software Engineer',
+            company: 'Your Current Company',
+            location: 'Remote / City',
+            period: '2024 — Present',
+            description: 'Lead architecture and delivery of customer-facing web applications. Collaborate with product and design teams to ship accessible, maintainable features.',
+            sort_order: 1,
+          },
+          {
+            id: 2,
+            role: 'Software Developer',
+            company: 'Previous Organization',
+            location: 'City, Country',
+            period: '2022 — 2024',
+            description: 'Built REST APIs, optimized database queries, and modernized legacy frontend modules into a responsive component architecture.',
+            sort_order: 2,
+          },
+        ],
+        certificates: [
+          {
+            id: 1,
+            title: 'Cloud Architecture Fundamentals',
+            issuer: 'Issuing Organization',
+            issueDate: '2025',
+            credentialId: 'CERT-0001',
+            credentialUrl: 'https://example.com/verify',
+            imageUrl: '',
+            sort_order: 1,
+          },
+          {
+            id: 2,
+            title: 'Full-Stack Web Engineering',
+            issuer: 'Issuing Organization',
+            issueDate: '2024',
+            credentialId: 'CERT-0002',
+            credentialUrl: 'https://example.com/verify',
+            imageUrl: '',
+            sort_order: 2,
+          },
+        ],
+      };
+    }
+
+    // Safe localStorage wrapper
+    const SafeStore = {
+      get(key, fallback = null) {
+        try {
+          const raw = window.localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch {
+          return fallback;
+        }
+      },
+      set(key, val) {
+        try {
+          window.localStorage.setItem(key, JSON.stringify(val));
+        } catch {
+          // Fallback to in-memory only when storage is restricted
+        }
+      },
+    };
+
+    // Dual-mode Data Adapter (Standalone localStorage vs Server SQLite API)
+    const StoreAdapter = {
+      async loadPortfolio() {
+        if (APP_MODE === 'server') {
+          const res = await fetch('/api/portfolio');
+          if (!res.ok) throw new Error('Failed to load portfolio');
+          return await res.json();
+        }
+        const saved = SafeStore.get('portfolio_cms_data_v1');
+        return saved ? saved : getDefaultData();
+      },
+
+      async checkAuth() {
+        if (APP_MODE === 'server') {
+          const res = await fetch('/api/auth/me');
+          if (!res.ok) return { authenticated: false, user: null };
+          return await res.json();
+        }
+        const sess = SafeStore.get('portfolio_cms_session_v1');
+        return sess ? { authenticated: true, user: sess } : { authenticated: false, user: null };
+      },
+
+      async login(username, password) {
+        if (APP_MODE === 'server') {
+          const res = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Login failed');
+          return data;
+        }
+        const creds = SafeStore.get('portfolio_cms_creds_v1', { username: 'admin', password: 'admin123' });
+        if (username === creds.username && password === creds.password) {
+          const user = { id: 1, username: creds.username };
+          SafeStore.set('portfolio_cms_session_v1', user);
+          return { authenticated: true, user };
+        }
+        throw new Error('Invalid username or password');
+      },
+
+      async logout() {
+        if (APP_MODE === 'server') {
+          await fetch('/api/auth/logout', { method: 'POST' });
+          return;
+        }
+        SafeStore.set('portfolio_cms_session_v1', null);
+      },
+
+      async changePassword(currentPassword, newUsername, newPassword) {
+        if (APP_MODE === 'server') {
+          const res = await fetch('/api/auth/password', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ currentPassword, newUsername, newPassword }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Failed to update credentials');
+          return data;
+        }
+        const creds = SafeStore.get('portfolio_cms_creds_v1', { username: 'admin', password: 'admin123' });
+        if (currentPassword !== creds.password) throw new Error('Current password is incorrect');
+        if (newPassword.length < 6) throw new Error('New password must be at least 6 characters');
+        const updated = { username: newUsername || creds.username, password: newPassword };
+        SafeStore.set('portfolio_cms_creds_v1', updated);
+        SafeStore.set('portfolio_cms_session_v1', { id: 1, username: updated.username });
+        return { ok: true, username: updated.username };
+      },
+
+      async saveProfile(profile) {
+        if (APP_MODE === 'server') {
+          const res = await fetch('/api/profile', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(profile),
+          });
+          if (!res.ok) throw new Error('Failed to save profile');
+          return profile;
+        }
+        state.data.profile = profile;
+        SafeStore.set('portfolio_cms_data_v1', state.data);
+        return profile;
+      },
+
+      async saveSettings(settings) {
+        if (APP_MODE === 'server') {
+          const res = await fetch('/api/settings', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(settings),
+          });
+          if (!res.ok) throw new Error('Failed to save settings');
+          return settings;
+        }
+        state.data.settings = settings;
+        SafeStore.set('portfolio_cms_data_v1', state.data);
+        return settings;
+      },
+
+      async createItem(collection, item) {
+        if (APP_MODE === 'server') {
+          const res = await fetch(`/api/${collection}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(item),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Create failed');
+          return data;
+        }
+        const list = state.data[collection] || [];
+        const nextId = list.reduce((max, x) => Math.max(max, Number(x.id) || 0), 0) + 1;
+        const created = { ...item, id: nextId };
+        state.data[collection] = [created, ...list];
+        SafeStore.set('portfolio_cms_data_v1', state.data);
+        return created;
+      },
+
+      async updateItem(collection, id, item) {
+        if (APP_MODE === 'server') {
+          const res = await fetch(`/api/${collection}/${id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(item),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Update failed');
+          return data;
+        }
+        state.data[collection] = (state.data[collection] || []).map((x) => (Number(x.id) === Number(id) ? { ...x, ...item, id: Number(id) } : x));
+        SafeStore.set('portfolio_cms_data_v1', state.data);
+        return { ...item, id: Number(id) };
+      },
+
+      async deleteItem(collection, id) {
+        if (APP_MODE === 'server') {
+          const res = await fetch(`/api/${collection}/${id}`, { method: 'DELETE' });
+          if (!res.ok) throw new Error('Delete failed');
+          return;
+        }
+        state.data[collection] = (state.data[collection] || []).filter((x) => Number(x.id) !== Number(id));
+        SafeStore.set('portfolio_cms_data_v1', state.data);
+      },
+
+      async uploadImage(dataUrl) {
+        if (APP_MODE === 'server') {
+          const res = await fetch('/api/upload', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ dataUrl }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Image upload failed');
+          return data.url;
+        }
+        return dataUrl;
+      },
+
+      async submitContact(payload) {
+        if (APP_MODE === 'server') {
+          const res = await fetch('/api/contact', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Failed to send message');
+          return data;
+        }
+        const msgs = SafeStore.get('portfolio_cms_messages_v1', []);
+        const nextId = msgs.reduce((m, x) => Math.max(m, Number(x.id) || 0), 0) + 1;
+        const msg = { ...payload, id: nextId, is_read: 0, created_at: new Date().toISOString() };
+        const updated = [msg, ...msgs];
+        SafeStore.set('portfolio_cms_messages_v1', updated);
+        state.messages = updated;
+        return msg;
+      },
+
+      async loadMessages() {
+        if (APP_MODE === 'server') {
+          const res = await fetch('/api/messages');
+          if (!res.ok) return [];
+          const data = await res.json();
+          return data.messages || [];
+        }
+        return SafeStore.get('portfolio_cms_messages_v1', []);
+      },
+
+      async markMessageRead(id, is_read) {
+        if (APP_MODE === 'server') {
+          await fetch(`/api/messages/${id}/read`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ is_read }),
+          });
+          return;
+        }
+        const msgs = SafeStore.get('portfolio_cms_messages_v1', []).map((m) => (Number(m.id) === Number(id) ? { ...m, is_read: is_read ? 1 : 0 } : m));
+        SafeStore.set('portfolio_cms_messages_v1', msgs);
+        state.messages = msgs;
+      },
+
+      async deleteMessage(id) {
+        if (APP_MODE === 'server') {
+          await fetch(`/api/messages/${id}`, { method: 'DELETE' });
+          return;
+        }
+        const msgs = SafeStore.get('portfolio_cms_messages_v1', []).filter((m) => Number(m.id) !== Number(id));
+        SafeStore.set('portfolio_cms_messages_v1', msgs);
+        state.messages = msgs;
+      },
+
+      async importSnapshot(snapshot) {
+        if (APP_MODE === 'server') {
+          const res = await fetch('/api/import', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(snapshot),
+          });
+          if (!res.ok) throw new Error('Import failed');
+          return await res.json();
+        }
+        const merged = { ...getDefaultData(), ...snapshot };
+        state.data = merged;
+        SafeStore.set('portfolio_cms_data_v1', merged);
+        return merged;
+      },
+    };
+
+    const state = {
+      data: getDefaultData(),
+      messages: [],
+      route: 'home',
+      adminTab: 'overview',
+      authenticated: false,
+      user: null,
+      theme: 'light',
+      mobileMenuOpen: false,
+      adminSidebarOpen: false,
+      projectFilter: 'All',
+      skillFilter: 'All',
+      loginError: '',
+      showPassword: false,
+      modal: null, // { type, payload }
+    };
+
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function hexToRgba(hex, alpha) {
+      const clean = (hex || '#4F46E5').replace('#', '');
+      if (clean.length !== 6) return `rgba(79, 70, 229, ${alpha})`;
+      const r = parseInt(clean.slice(0, 2), 16);
+      const g = parseInt(clean.slice(2, 4), 16);
+      const b = parseInt(clean.slice(4, 6), 16);
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function applyDesignTokens() {
+      const s = state.data.settings || {};
+      const root = document.documentElement;
+      const accent = s.accentColor || '#4F46E5';
+      root.style.setProperty('--accent', accent);
+      root.style.setProperty('--accent-soft', hexToRgba(accent, 0.11));
+      root.style.setProperty('--accent-ring', hexToRgba(accent, 0.28));
+
+      const font = FONT_PAIRINGS.find((f) => f.id === s.fontPairing) || FONT_PAIRINGS[0];
+      root.style.setProperty('--font-heading', font.heading);
+      root.style.setProperty('--font-body', font.body);
+
+      const rad = RADIUS_OPTIONS.find((r) => r.id === s.radius) || RADIUS_OPTIONS[1];
+      root.style.setProperty('--radius-card', rad.card);
+      root.style.setProperty('--radius-btn', rad.btn);
+
+      if (state.theme === 'dark') {
+        root.classList.add('dark');
+      } else {
+        root.classList.remove('dark');
+      }
+
+      const earthLayer = document.getElementById('earth-bg-layer');
+      if (earthLayer) {
+        earthLayer.style.display = s.showEarthBg === false ? 'none' : 'flex';
+      }
+      const earthImg = document.getElementById('earth-bg-img');
+      if (earthImg) {
+        if (!earthImg.dataset.defaultSrc) earthImg.dataset.defaultSrc = earthImg.src;
+        earthImg.src = s.earthBgUrl ? s.earthBgUrl : earthImg.dataset.defaultSrc;
+      }
+
+      const name = state.data.profile?.fullName || 'Portfolio';
+      document.title = state.route === 'admin' ? `Admin Dashboard — ${name}` : `${name} — Portfolio`;
+    }
+
+    function showToast(message, type = 'success') {
+      const root = document.getElementById('toast-root');
+      const el = document.createElement('div');
+      const tone =
+        type === 'error'
+          ? 'bg-rose-600 text-white'
+          : type === 'info'
+          ? 'bg-slate-800 text-white dark:bg-slate-100 dark:text-slate-900'
+          : 'bg-emerald-600 text-white';
+      el.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg text-sm font-medium fade-in ${tone}`;
+      el.innerHTML = `<i data-lucide="${type === 'error' ? 'alert-circle' : 'check-circle-2'}" class="w-4 h-4 shrink-0"></i><span>${esc(message)}</span>`;
+      root.appendChild(el);
+      if (window.lucide) window.lucide.createIcons();
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 3200);
+    }
+
+    function renderAvatar(sizeClass = 'w-44 h-44', textClass = 'text-4xl') {
+      const p = state.data.profile;
+      if (p.avatarUrl) {
+        return `<img src="${esc(p.avatarUrl)}" alt="${esc(p.fullName)}" class="${sizeClass} rounded-full object-cover border-4 border-theme shadow-lg" />`;
+      }
+      const initials = (p.initials || p.fullName.split(/\s+/).map((w) => w[0]).join('').slice(0, 2) || 'YN').toUpperCase();
+      return `
+        <div class="${sizeClass} rounded-full flex items-center justify-center border-4 border-theme shadow-lg relative overflow-hidden" style="background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 45%, #0f172a));">
+          <svg class="absolute inset-0 w-full h-full opacity-15" viewBox="0 0 100 100" fill="none">
+            <circle cx="80" cy="20" r="35" stroke="white" stroke-width="1.5"/>
+            <circle cx="20" cy="85" r="28" stroke="white" stroke-width="1.5"/>
+          </svg>
+          <span class="font-heading font-bold text-white tracking-tight ${textClass} relative z-10">${esc(initials)}</span>
+        </div>
+      `;
+    }
+
+    function renderProjectArtwork(project) {
+      if (project.imageUrl) {
+        return `<img src="${esc(project.imageUrl)}" alt="${esc(project.title)}" class="w-full h-44 object-cover" />`;
+      }
+      return `
+        <div class="w-full h-44 relative overflow-hidden flex items-center justify-center" style="background: linear-gradient(135deg, var(--accent-soft), var(--surface-2));">
+          <svg class="w-full h-full absolute inset-0 opacity-30" viewBox="0 0 400 180" fill="none" preserveAspectRatio="none">
+            <path d="M0 140 Q100 90 200 130 T400 100 L400 180 L0 180 Z" fill="var(--accent)" fill-opacity="0.18"/>
+            <circle cx="330" cy="45" r="36" stroke="var(--accent)" stroke-opacity="0.35" stroke-width="1.5"/>
+            <rect x="28" y="28" width="96" height="58" rx="8" stroke="var(--accent)" stroke-opacity="0.3" stroke-width="1.5"/>
+          </svg>
+          <div class="relative z-10 flex flex-col items-center gap-1.5 text-accent">
+            <i data-lucide="layout-template" class="w-8 h-8 opacity-80"></i>
+            <span class="text-xs font-semibold uppercase tracking-wider opacity-80">${esc(project.category || 'Project')}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTopNav() {
+      const p = state.data.profile;
+      const isSidebar = state.data.settings.layout === 'sidebar';
+      return `
+        <header class="glass-nav sticky top-0 z-30 ${isSidebar ? 'lg:hidden' : ''}">
+          <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <button data-action="nav" data-route="home" class="flex items-center gap-2.5 text-left group">
+              <div class="w-8 h-8 rounded-lg bg-accent text-white flex items-center justify-center font-heading font-bold text-xs shadow-sm">
+                ${esc((p.initials || 'YN').slice(0, 2).toUpperCase())}
+              </div>
+              <span class="font-heading font-bold text-sm sm:text-base tracking-tight truncate max-w-[140px] sm:max-w-none">${esc(p.fullName)}</span>
+            </button>
+
+            <nav class="hidden lg:flex items-center gap-1" aria-label="Primary Navigation">
+              ${PUBLIC_PAGES.map(
+                (pg) => `
+                <button data-action="nav" data-route="${pg.id}" class="nav-pill px-3 py-1.5 text-sm ${state.route === pg.id ? 'active' : ''}">
+                  ${pg.label}
+                </button>`
+              ).join('')}
+            </nav>
+
+            <div class="flex items-center gap-2">
+              <button data-action="toggle-theme" class="btn-outline p-2" title="Toggle Dark/Light Mode" aria-label="Toggle Dark/Light Mode">
+                <i data-lucide="${state.theme === 'dark' ? 'sun' : 'moon'}" class="w-4 h-4"></i>
+              </button>
+              <button data-action="nav" data-route="admin" class="btn-outline px-3 py-1.5 text-xs sm:text-sm font-medium flex items-center gap-1.5">
+                <i data-lucide="${state.authenticated ? 'layout-dashboard' : 'lock'}" class="w-3.5 h-3.5 text-accent"></i>
+                <span>Admin</span>
+              </button>
+              <button data-action="toggle-mobile-menu" class="lg:hidden btn-outline p-2" aria-label="Menu">
+                <i data-lucide="${state.mobileMenuOpen ? 'x' : 'menu'}" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          ${
+            state.mobileMenuOpen
+              ? `
+            <div class="lg:hidden border-t border-theme px-4 py-3 space-y-1 fade-in" style="background: var(--surface);">
+              ${PUBLIC_PAGES.map(
+                (pg) => `
+                <button data-action="nav" data-route="${pg.id}" class="nav-pill w-full flex items-center gap-2.5 px-3 py-2.5 text-sm text-left ${state.route === pg.id ? 'active' : ''}">
+                  <i data-lucide="${pg.icon}" class="w-4 h-4"></i>
+                  <span>${pg.label}</span>
+                </button>`
+              ).join('')}
+            </div>`
+              : ''
+          }
+        </header>
+      `;
+    }
+
+    function renderDesktopSidebar() {
+      const p = state.data.profile;
+      return `
+        <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 border-r border-theme sticky top-0 h-screen p-5 justify-between" style="background: var(--surface);">
+          <div>
+            <button data-action="nav" data-route="home" class="flex items-center gap-3 mb-7 text-left w-full">
+              ${renderAvatar('w-10 h-10', 'text-xs')}
+              <div class="min-w-0">
+                <div class="font-heading font-bold text-sm truncate">${esc(p.fullName)}</div>
+                <div class="text-xs text-muted truncate">${esc(p.role)}</div>
+              </div>
+            </button>
+            <nav class="space-y-1">
+              ${PUBLIC_PAGES.map(
+                (pg) => `
+                <button data-action="nav" data-route="${pg.id}" class="nav-pill w-full flex items-center gap-2.5 px-3 py-2 text-sm text-left ${state.route === pg.id ? 'active' : ''}">
+                  <i data-lucide="${pg.icon}" class="w-4 h-4"></i>
+                  <span>${pg.label}</span>
+                </button>`
+              ).join('')}
+            </nav>
+          </div>
+          <div class="space-y-2 pt-4 border-t border-theme">
+            <button data-action="toggle-theme" class="btn-outline w-full px-3 py-2 text-xs font-medium flex items-center justify-center gap-2">
+              <i data-lucide="${state.theme === 'dark' ? 'sun' : 'moon'}" class="w-3.5 h-3.5"></i>
+              <span>${state.theme === 'dark' ? 'Light Mode' : 'Dark Mode'}</span>
+            </button>
+            <button data-action="nav" data-route="admin" class="btn-accent w-full px-3 py-2 text-xs font-semibold flex items-center justify-center gap-2">
+              <i data-lucide="${state.authenticated ? 'layout-dashboard' : 'lock'}" class="w-3.5 h-3.5"></i>
+              <span>Admin Dashboard</span>
+            </button>
+          </div>
+        </aside>
+      `;
+    }
+
+    function renderHomePage() {
+      const p = state.data.profile;
+      const featured = (state.data.projects || []).filter((x) => Number(x.featured) === 1).slice(0, 2);
+      const showcase = featured.length ? featured : (state.data.projects || []).slice(0, 2);
+      const isCentered = state.data.settings.layout === 'centered';
+
+      const socialButtons = [
+        { url: p.linkedinUrl, icon: 'linkedin', label: 'LinkedIn' },
+        { url: p.websiteUrl, icon: 'globe', label: 'Website' },
+      ].filter((s) => s.url);
+
+      const heroHtml = isCentered
+        ? `
+          <section class="py-10 sm:py-16 text-center max-w-3xl mx-auto fade-in">
+            <div class="flex justify-center mb-6">${renderAvatar('w-32 h-32 sm:w-36 sm:h-36', 'text-3xl')}</div>
+            ${p.availability ? `<div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-semibold bg-accent-soft text-accent mb-5"><span class="w-2 h-2 rounded-full bg-accent animate-pulse"></span>${esc(p.availability)}</div>` : ''}
+            <h1 class="font-heading text-3xl sm:text-5xl font-extrabold tracking-tight mb-4">${esc(p.fullName)}</h1>
+            <p class="text-lg sm:text-xl font-medium text-accent mb-4">${esc(p.role)}</p>
+            <p class="text-base text-muted leading-relaxed mb-8 max-w-2xl mx-auto">${esc(p.tagline)}</p>
+            <div class="flex flex-wrap items-center justify-center gap-3 mb-7">
+              <button data-action="nav" data-route="projects" class="btn-accent px-5 py-2.5 text-sm font-semibold flex items-center gap-2">
+                <span>Explore Projects</span><i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+              <button data-action="nav" data-route="contact" class="btn-outline px-5 py-2.5 text-sm font-semibold">Contact Me</button>
+              ${p.resumeUrl ? `<a href="${esc(p.resumeUrl)}" target="_blank" rel="noopener noreferrer" class="btn-outline px-5 py-2.5 text-sm font-semibold flex items-center gap-1.5"><i data-lucide="download" class="w-4 h-4"></i>Resume</a>` : ''}
+            </div>
+            <div class="flex items-center justify-center gap-2.5">
+              ${socialButtons.map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" class="btn-outline p-2.5" title="${s.label}" aria-label="${s.label}"><i data-lucide="${s.icon}" class="w-4 h-4"></i></a>`).join('')}
+            </div>
+          </section>
+        `
+        : `
+          <section class="py-10 sm:py-16 grid grid-cols-1 md:grid-cols-12 gap-10 items-center fade-in">
+            <div class="md:col-span-7 lg:col-span-8 space-y-5">
+              ${p.availability ? `<div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-semibold bg-accent-soft text-accent"><span class="w-2 h-2 rounded-full bg-accent animate-pulse"></span>${esc(p.availability)}</div>` : ''}
+              <h1 class="font-heading text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+                Hi, I'm <span class="text-accent">${esc(p.fullName)}</span>
+              </h1>
+              <p class="text-lg sm:text-xl font-medium text-muted">${esc(p.role)}</p>
+              <p class="text-base text-muted leading-relaxed max-w-2xl">${esc(p.tagline)}</p>
+              <div class="flex flex-wrap items-center gap-3 pt-2">
+                <button data-action="nav" data-route="projects" class="btn-accent px-5 py-2.5 text-sm font-semibold flex items-center gap-2">
+                  <span>View Projects</span><i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+                <button data-action="nav" data-route="contact" class="btn-outline px-5 py-2.5 text-sm font-semibold">Get in Touch</button>
+                ${p.resumeUrl ? `<a href="${esc(p.resumeUrl)}" target="_blank" rel="noopener noreferrer" class="btn-outline px-5 py-2.5 text-sm font-semibold flex items-center gap-1.5"><i data-lucide="download" class="w-4 h-4"></i>Resume</a>` : ''}
+              </div>
+              <div class="flex flex-wrap items-center gap-2.5 pt-2">
+                ${socialButtons.map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" class="btn-outline px-3 py-2 text-xs font-medium flex items-center gap-1.5"><i data-lucide="${s.icon}" class="w-3.5 h-3.5"></i>${s.label}</a>`).join('')}
+              </div>
+            </div>
+            <div class="md:col-span-5 lg:col-span-4 flex flex-col items-center">
+              ${renderAvatar('w-44 h-44 sm:w-52 sm:h-52', 'text-4xl')}
+              ${p.location ? `<div class="mt-4 inline-flex items-center gap-1.5 text-xs text-muted"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-accent"></i>${esc(p.location)}</div>` : ''}
+            </div>
+          </section>
+        `;
+
+      return `
+        ${heroHtml}
+
+        <!-- Snapshot Stats -->
+        <section class="grid grid-cols-2 sm:grid-cols-4 gap-4 my-6">
+          <button data-action="nav" data-route="projects" class="surface p-4 text-left hover:border-slate-400 transition">
+            <div class="text-2xl font-heading font-bold text-accent">${state.data.projects.length}</div>
+            <div class="text-xs text-muted mt-0.5">Featured Projects</div>
+          </button>
+          <button data-action="nav" data-route="experience" class="surface p-4 text-left hover:border-slate-400 transition">
+            <div class="text-2xl font-heading font-bold text-accent">${state.data.experience.length}</div>
+            <div class="text-xs text-muted mt-0.5">Roles &amp; Experience</div>
+          </button>
+          <button data-action="nav" data-route="skills" class="surface p-4 text-left hover:border-slate-400 transition">
+            <div class="text-2xl font-heading font-bold text-accent">${state.data.skills.length}</div>
+            <div class="text-xs text-muted mt-0.5">Core Skills</div>
+          </button>
+          <button data-action="nav" data-route="certificates" class="surface p-4 text-left hover:border-slate-400 transition">
+            <div class="text-2xl font-heading font-bold text-accent">${state.data.certificates.length}</div>
+            <div class="text-xs text-muted mt-0.5">Certificates</div>
+          </button>
+        </section>
+
+        <!-- Featured Work -->
+        ${
+          showcase.length
+            ? `
+          <section class="mt-12">
+            <div class="flex items-center justify-between mb-5">
+              <div>
+                <h2 class="font-heading text-xl sm:text-2xl font-bold">Selected Projects</h2>
+                <p class="text-sm text-muted">Highlights from recent work</p>
+              </div>
+              <button data-action="nav" data-route="projects" class="text-sm font-semibold text-accent flex items-center gap-1 hover:underline">
+                View all <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              ${showcase.map((proj) => renderProjectCard(proj)).join('')}
+            </div>
+          </section>`
+            : ''
+        }
+      `;
+    }
+
+    function renderAboutPage() {
+      const p = state.data.profile;
+      const paragraphs = (p.aboutBio || '').split(/\n\s*\n/).filter(Boolean);
+      const highlights = Array.isArray(p.highlights) ? p.highlights : [];
+      return `
+        <section class="py-8 max-w-4xl mx-auto fade-in space-y-8">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-accent">About Me</span>
+            <h1 class="font-heading text-3xl sm:text-4xl font-extrabold mt-2">${esc(p.aboutHeadline || p.role)}</h1>
+          </div>
+
+          <div class="surface p-6 sm:p-8 grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+            <div class="md:col-span-4 flex flex-col items-center text-center">
+              ${renderAvatar('w-32 h-32', 'text-2xl')}
+              <h2 class="font-heading font-bold text-lg mt-4">${esc(p.fullName)}</h2>
+              <p class="text-xs text-muted mt-1">${esc(p.role)}</p>
+              ${p.location ? `<div class="mt-3 inline-flex items-center gap-1.5 text-xs text-muted"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-accent"></i>${esc(p.location)}</div>` : ''}
+            </div>
+            <div class="md:col-span-8 space-y-4 text-sm sm:text-base leading-relaxed text-muted">
+              ${paragraphs.map((para) => `<p>${esc(para)}</p>`).join('')}
+            </div>
+          </div>
+
+          ${
+            highlights.length
+              ? `
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              ${highlights
+                .map(
+                  (h) => `
+                <div class="surface p-5">
+                  <div class="text-xs font-semibold uppercase tracking-wider text-accent">${esc(h.label)}</div>
+                  <div class="font-heading font-semibold text-sm sm:text-base mt-1.5">${esc(h.value)}</div>
+                </div>`
+                )
+                .join('')}
+            </div>`
+              : ''
+          }
+        </section>
+      `;
+    }
+
+    function renderEducationPage() {
+      const items = state.data.education || [];
+      return `
+        <section class="py-8 max-w-4xl mx-auto fade-in">
+          <div class="mb-8">
+            <span class="text-xs font-semibold uppercase tracking-wider text-accent">Academic Background</span>
+            <h1 class="font-heading text-3xl sm:text-4xl font-extrabold mt-2">Education</h1>
+          </div>
+          ${
+            items.length
+              ? `<div class="space-y-4">
+                  ${items
+                    .map(
+                      (ed) => `
+                    <article class="surface p-6 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                      <div class="space-y-1.5">
+                        <div class="flex flex-wrap items-center gap-2">
+                          <h2 class="font-heading text-lg font-bold">${esc(ed.degree)}</h2>
+                          ${ed.grade ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-accent-soft text-accent">${esc(ed.grade)}</span>` : ''}
+                        </div>
+                        <div class="text-sm font-medium text-muted">${esc(ed.institution)}${ed.location ? ` · ${esc(ed.location)}` : ''}</div>
+                        ${ed.description ? `<p class="text-sm text-muted pt-2 leading-relaxed">${esc(ed.description)}</p>` : ''}
+                      </div>
+                      ${ed.period ? `<div class="shrink-0 text-xs font-semibold px-3 py-1.5 surface-2 text-muted">${esc(ed.period)}</div>` : ''}
+                    </article>`
+                    )
+                    .join('')}
+                </div>`
+              : `<div class="surface p-10 text-center text-muted text-sm">No education entries yet. Add them in the Admin Dashboard.</div>`
+          }
+        </section>
+      `;
+    }
+
+    function renderSkillsPage() {
+      const skills = state.data.skills || [];
+      const categories = ['All', ...Array.from(new Set(skills.map((s) => s.category).filter(Boolean)))];
+      const filtered = state.skillFilter === 'All' ? skills : skills.filter((s) => s.category === state.skillFilter);
+
+      return `
+        <section class="py-8 max-w-5xl mx-auto fade-in">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-accent">Capabilities</span>
+              <h1 class="font-heading text-3xl sm:text-4xl font-extrabold mt-2">Skills &amp; Technologies</h1>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              ${categories
+                .map(
+                  (cat) => `
+                <button data-action="filter-skills" data-category="${esc(cat)}" class="px-3.5 py-1.5 text-xs font-semibold transition ${
+                    state.skillFilter === cat ? 'btn-accent' : 'btn-outline'
+                  }">${esc(cat)}</button>`
+                )
+                .join('')}
+            </div>
+          </div>
+
+          ${
+            filtered.length
+              ? `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  ${filtered
+                    .map(
+                      (sk) => `
+                    <div class="surface p-5 space-y-3">
+                      <div class="flex items-center justify-between gap-2">
+                        <div>
+                          <div class="font-heading font-semibold text-sm">${esc(sk.name)}</div>
+                          <div class="text-xs text-muted">${esc(sk.category)}</div>
+                        </div>
+                        <span class="text-xs font-bold text-accent">${Number(sk.level) || 0}%</span>
+                      </div>
+                      <div class="w-full h-2 rounded-full overflow-hidden" style="background: var(--surface-2);">
+                        <div class="h-full rounded-full bg-accent transition-all duration-300" style="width: ${Math.max(0, Math.min(100, Number(sk.level) || 0))}%;"></div>
+                      </div>
+                    </div>`
+                    )
+                    .join('')}
+                </div>`
+              : `<div class="surface p-10 text-center text-muted text-sm">No skills in this category yet.</div>`
+          }
+        </section>
+      `;
+    }
+
+    function renderProjectCard(proj) {
+      const tags = (proj.tags || '').split(',').map((t) => t.trim()).filter(Boolean);
+      return `
+        <article class="surface overflow-hidden flex flex-col hover:shadow-md transition">
+          <button data-action="view-project" data-id="${proj.id}" class="text-left block w-full overflow-hidden">
+            ${renderProjectArtwork(proj)}
+          </button>
+          <div class="p-5 flex-1 flex flex-col">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-semibold text-accent">${esc(proj.category || 'Project')}</span>
+              ${Number(proj.featured) === 1 ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-accent-soft text-accent">Featured</span>` : ''}
+            </div>
+            <h3 class="font-heading font-bold text-lg mb-2">${esc(proj.title)}</h3>
+            <p class="text-sm text-muted leading-relaxed flex-1">${esc(proj.summary)}</p>
+            ${
+              tags.length
+                ? `<div class="flex flex-wrap gap-1.5 mt-4">
+                    ${tags.map((t) => `<span class="px-2.5 py-0.5 text-xs surface-2 text-muted font-medium">${esc(t)}</span>`).join('')}
+                  </div>`
+                : ''
+            }
+            <div class="flex items-center gap-2 mt-5 pt-4 border-t border-theme">
+              <button data-action="view-project" data-id="${proj.id}" class="btn-outline px-3 py-1.5 text-xs font-semibold">Details</button>
+              ${proj.liveUrl ? `<a href="${esc(proj.liveUrl)}" target="_blank" rel="noopener noreferrer" class="btn-accent px-3 py-1.5 text-xs font-semibold flex items-center gap-1">Live Demo <i data-lucide="external-link" class="w-3 h-3"></i></a>` : ''}
+              ${proj.repoUrl ? `<a href="${esc(proj.repoUrl)}" target="_blank" rel="noopener noreferrer" class="btn-outline px-3 py-1.5 text-xs font-semibold flex items-center gap-1 ml-auto"><i data-lucide="code-2" class="w-3.5 h-3.5"></i>Code</a>` : ''}
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderProjectsPage() {
+      const projects = state.data.projects || [];
+      const categories = ['All', ...Array.from(new Set(projects.map((p) => p.category).filter(Boolean)))];
+      const filtered = state.projectFilter === 'All' ? projects : projects.filter((p) => p.category === state.projectFilter);
+
+      return `
+        <section class="py-8 fade-in">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-accent">Portfolio</span>
+              <h1 class="font-heading text-3xl sm:text-4xl font-extrabold mt-2">Projects</h1>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              ${categories
+                .map(
+                  (cat) => `
+                <button data-action="filter-projects" data-category="${esc(cat)}" class="px-3.5 py-1.5 text-xs font-semibold transition ${
+                    state.projectFilter === cat ? 'btn-accent' : 'btn-outline'
+                  }">${esc(cat)}</button>`
+                )
+                .join('')}
+            </div>
+          </div>
+
+          ${
+            filtered.length
+              ? `<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  ${filtered.map((proj) => renderProjectCard(proj)).join('')}
+                </div>`
+              : `<div class="surface p-10 text-center text-muted text-sm">No projects found in this category.</div>`
+          }
+        </section>
+      `;
+    }
+
+    function renderExperiencePage() {
+      const items = state.data.experience || [];
+      return `
+        <section class="py-8 max-w-4xl mx-auto fade-in">
+          <div class="mb-8">
+            <span class="text-xs font-semibold uppercase tracking-wider text-accent">Career Timeline</span>
+            <h1 class="font-heading text-3xl sm:text-4xl font-extrabold mt-2">Experience</h1>
+          </div>
+          ${
+            items.length
+              ? `<div class="space-y-4">
+                  ${items
+                    .map(
+                      (ex) => `
+                    <article class="surface p-6 relative">
+                      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+                        <div>
+                          <h2 class="font-heading text-lg font-bold">${esc(ex.role)}</h2>
+                          <div class="text-sm font-medium text-accent">${esc(ex.company)}${ex.location ? ` <span class="text-muted">· ${esc(ex.location)}</span>` : ''}</div>
+                        </div>
+                        ${ex.period ? `<span class="self-start sm:self-center text-xs font-semibold px-3 py-1.5 surface-2 text-muted">${esc(ex.period)}</span>` : ''}
+                      </div>
+                      ${ex.description ? `<p class="text-sm text-muted leading-relaxed mt-3 whitespace-pre-line">${esc(ex.description)}</p>` : ''}
+                    </article>`
+                    )
+                    .join('')}
+                </div>`
+              : `<div class="surface p-10 text-center text-muted text-sm">No experience entries yet. Add them in the Admin Dashboard.</div>`
+          }
+        </section>
+      `;
+    }
+
+    function renderCertificatesPage() {
+      const items = state.data.certificates || [];
+      return `
+        <section class="py-8 fade-in">
+          <div class="mb-8">
+            <span class="text-xs font-semibold uppercase tracking-wider text-accent">Credentials</span>
+            <h1 class="font-heading text-3xl sm:text-4xl font-extrabold mt-2">Certificates</h1>
+          </div>
+          ${
+            items.length
+              ? `<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  ${items
+                    .map(
+                      (c) => `
+                    <article class="surface overflow-hidden flex flex-col">
+                      ${
+                        c.imageUrl
+                          ? `<img src="${esc(c.imageUrl)}" alt="${esc(c.title)}" class="w-full h-40 object-cover border-b border-theme" />`
+                          : `<div class="w-full h-28 flex items-center justify-center border-b border-theme" style="background: var(--accent-soft);">
+                              <i data-lucide="award" class="w-10 h-10 text-accent"></i>
+                            </div>`
+                      }
+                      <div class="p-5 flex-1 flex flex-col">
+                        <div class="text-xs font-semibold text-accent">${esc(c.issuer)}</div>
+                        <h2 class="font-heading font-bold text-base mt-1">${esc(c.title)}</h2>
+                        <div class="text-xs text-muted mt-2 space-y-0.5 flex-1">
+                          ${c.issueDate ? `<div>Issued: ${esc(c.issueDate)}</div>` : ''}
+                          ${c.credentialId ? `<div>ID: ${esc(c.credentialId)}</div>` : ''}
+                        </div>
+                        ${
+                          c.credentialUrl
+                            ? `<a href="${esc(c.credentialUrl)}" target="_blank" rel="noopener noreferrer" class="btn-outline mt-4 px-3 py-2 text-xs font-semibold flex items-center justify-center gap-1.5">
+                                Verify Credential <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                              </a>`
+                            : ''
+                        }
+                      </div>
+                    </article>`
+                    )
+                    .join('')}
+                </div>`
+              : `<div class="surface p-10 text-center text-muted text-sm">No certificates yet. Add them in the Admin Dashboard.</div>`
+          }
+        </section>
+      `;
+    }
+
+    function renderContactPage() {
+      const p = state.data.profile;
+      return `
+        <section class="py-8 max-w-5xl mx-auto fade-in">
+          <div class="mb-8">
+            <span class="text-xs font-semibold uppercase tracking-wider text-accent">Get in Touch</span>
+            <h1 class="font-heading text-3xl sm:text-4xl font-extrabold mt-2">Contact</h1>
+            <p class="text-sm sm:text-base text-muted mt-2">Have a project, role, or question in mind? Send a message directly below.</p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-5 space-y-4">
+              <div class="surface p-5 flex items-start gap-3.5">
+                <div class="p-2.5 rounded-xl bg-accent-soft text-accent"><i data-lucide="mail" class="w-5 h-5"></i></div>
+                <div class="min-w-0">
+                  <div class="text-xs font-semibold text-muted uppercase">Email</div>
+                  <a href="mailto:${esc(p.email)}" class="font-medium text-sm hover:text-accent break-all">${esc(p.email)}</a>
+                </div>
+              </div>
+              ${
+                p.phone
+                  ? `<div class="surface p-5 flex items-start gap-3.5">
+                      <div class="p-2.5 rounded-xl bg-accent-soft text-accent"><i data-lucide="phone" class="w-5 h-5"></i></div>
+                      <div>
+                        <div class="text-xs font-semibold text-muted uppercase">Phone</div>
+                        <div class="font-medium text-sm">${esc(p.phone)}</div>
+                      </div>
+                    </div>`
+                  : ''
+              }
+              ${
+                p.location
+                  ? `<div class="surface p-5 flex items-start gap-3.5">
+                      <div class="p-2.5 rounded-xl bg-accent-soft text-accent"><i data-lucide="map-pin" class="w-5 h-5"></i></div>
+                      <div>
+                        <div class="text-xs font-semibold text-muted uppercase">Location</div>
+                        <div class="font-medium text-sm">${esc(p.location)}</div>
+                      </div>
+                    </div>`
+                  : ''
+              }
+            </div>
+
+            <form id="contact-form" class="lg:col-span-7 surface p-6 space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold mb-1.5">Your Name *</label>
+                  <input name="name" required class="field-input" placeholder="Jane Doe" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold mb-1.5">Email Address *</label>
+                  <input name="email" type="email" required class="field-input" placeholder="jane@example.com" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1.5">Subject</label>
+                <input name="subject" class="field-input" placeholder="Project inquiry or collaboration" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1.5">Message *</label>
+                <textarea name="body" rows="5" required class="field-input" placeholder="Tell me about your project or inquiry..."></textarea>
+              </div>
+              <button type="submit" class="btn-accent px-6 py-2.5 text-sm font-semibold flex items-center gap-2">
+                <i data-lucide="send" class="w-4 h-4"></i> Send Message
+              </button>
+            </form>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderAdminLogin() {
+      return `
+        <div class="min-h-screen flex items-center justify-center p-4 fade-in">
+          <div class="surface w-full max-w-md p-7 sm:p-8 shadow-xl">
+            <div class="flex items-center justify-between mb-6">
+              <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl bg-accent text-white flex items-center justify-center">
+                  <i data-lucide="shield-check" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h1 class="font-heading text-lg font-bold">Admin Sign In</h1>
+                  <p class="text-xs text-muted">Manage your portfolio content</p>
+                </div>
+              </div>
+              <button data-action="nav" data-route="home" class="btn-outline px-2.5 py-1.5 text-xs font-medium">Back to Site</button>
+            </div>
+
+            ${
+              state.loginError
+                ? `<div class="mb-4 px-3.5 py-2.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs font-medium">${esc(state.loginError)}</div>`
+                : ''
+            }
+
+            <form id="admin-login-form" class="space-y-4">
+              <div>
+                <label class="block text-xs font-semibold mb-1.5">Username</label>
+                <input name="username" required autocomplete="username" class="field-input" value="admin" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1.5">Password</label>
+                <div class="relative">
+                  <input name="password" type="${state.showPassword ? 'text' : 'password'}" required autocomplete="current-password" class="field-input pr-10" value="${APP_MODE === 'standalone' ? 'admin123' : ''}" placeholder="Enter password" />
+                  <button type="button" data-action="toggle-pw-vis" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted hover:text-accent p-1" aria-label="Show password">
+                    <i data-lucide="${state.showPassword ? 'eye-off' : 'eye'}" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+              <button type="submit" class="btn-accent w-full py-2.5 text-sm font-semibold">Sign In to Dashboard</button>
+            </form>
+
+            <div class="mt-5 pt-4 border-t border-theme text-xs text-muted flex items-center justify-between">
+              <span>Default: <code class="font-mono">admin</code> / <code class="font-mono">admin123</code></span>
+              <span class="text-accent font-medium">${APP_MODE === 'server' ? 'SQLite Auth' : 'Preview Mode'}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAdminDashboard() {
+      const unreadCount = (state.messages || []).filter((m) => !Number(m.is_read)).length;
+      return `
+        <div class="min-h-screen flex flex-col lg:flex-row">
+          <!-- Mobile Admin Bar -->
+          <div class="lg:hidden glass-nav sticky top-0 z-30 px-4 h-14 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <button data-action="toggle-admin-sidebar" class="btn-outline p-2" aria-label="Admin Menu">
+                <i data-lucide="menu" class="w-4 h-4"></i>
+              </button>
+              <span class="font-heading font-bold text-sm">Admin Dashboard</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button data-action="toggle-theme" class="btn-outline p-2" aria-label="Toggle Theme">
+                <i data-lucide="${state.theme === 'dark' ? 'sun' : 'moon'}" class="w-4 h-4"></i>
+              </button>
+              <button data-action="nav" data-route="home" class="btn-accent px-3 py-1.5 text-xs font-semibold">View Site</button>
+            </div>
+          </div>
+
+          <!-- Admin Sidebar -->
+          <aside class="${state.adminSidebarOpen ? 'flex' : 'hidden'} lg:flex flex-col w-full lg:w-64 shrink-0 border-b lg:border-b-0 lg:border-r border-theme p-4 justify-between" style="background: var(--surface);">
+            <div>
+              <div class="hidden lg:flex items-center gap-2.5 px-2 pb-5 mb-4 border-b border-theme">
+                <div class="w-8 h-8 rounded-lg bg-accent text-white flex items-center justify-center"><i data-lucide="sparkles" class="w-4 h-4"></i></div>
+                <div class="min-w-0">
+                  <div class="font-heading font-bold text-sm truncate">Portfolio CMS</div>
+                  <div class="text-[11px] text-muted truncate">Signed in as ${esc(state.user?.username || 'admin')}</div>
+                </div>
+              </div>
+              <nav class="space-y-1">
+                ${ADMIN_TABS.map(
+                  (tab) => `
+                  <button data-action="admin-tab" data-tab="${tab.id}" class="nav-pill w-full flex items-center justify-between px-3 py-2 text-sm text-left ${state.adminTab === tab.id ? 'active' : ''}">
+                    <span class="flex items-center gap-2.5">
+                      <i data-lucide="${tab.icon}" class="w-4 h-4"></i>
+                      <span>${tab.label}</span>
+                    </span>
+                    ${tab.id === 'messages' && unreadCount > 0 ? `<span class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-accent text-white">${unreadCount}</span>` : ''}
+                  </button>`
+                ).join('')}
+              </nav>
+            </div>
+            <div class="pt-4 mt-6 border-t border-theme space-y-2">
+              <button data-action="nav" data-route="home" class="btn-accent w-full py-2 text-xs font-semibold flex items-center justify-center gap-1.5">
+                <i data-lucide="external-link" class="w-3.5 h-3.5"></i> View Live Website
+              </button>
+              <div class="flex gap-2">
+                <button data-action="toggle-theme" class="btn-outline flex-1 py-2 text-xs font-medium flex items-center justify-center gap-1.5">
+                  <i data-lucide="${state.theme === 'dark' ? 'sun' : 'moon'}" class="w-3.5 h-3.5"></i> Theme
+                </button>
+                <button data-action="admin-logout" class="btn-outline flex-1 py-2 text-xs font-medium text-rose-600 dark:text-rose-400 flex items-center justify-center gap-1.5">
+                  <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Sign Out
+                </button>
+              </div>
+            </div>
+          </aside>
+
+          <!-- Admin Content -->
+          <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-5xl w-full mx-auto fade-in">
+            ${renderAdminTabContent()}
+          </main>
+        </div>
+      `;
+    }
+
+    function renderAdminTabContent() {
+      switch (state.adminTab) {
+        case 'overview': return renderAdminOverview();
+        case 'profile': return renderAdminProfile();
+        case 'about': return renderAdminAbout();
+        case 'education': return renderAdminCollection('education', 'Education', 'Add Degree / School');
+        case 'skills': return renderAdminCollection('skills', 'Skills', 'Add Skill');
+        case 'projects': return renderAdminCollection('projects', 'Projects', 'Add Project');
+        case 'experience': return renderAdminCollection('experience', 'Experience', 'Add Role');
+        case 'certificates': return renderAdminCollection('certificates', 'Certificates', 'Add Certificate');
+        case 'appearance': return renderAdminAppearance();
+        case 'messages': return renderAdminMessages();
+        case 'security': return renderAdminSecurity();
+        default: return renderAdminOverview();
+      }
+    }
+
+    function renderAdminOverview() {
+      const d = state.data;
+      const unread = (state.messages || []).filter((m) => !Number(m.is_read)).length;
+      const stats = [
+        { label: 'Projects', count: d.projects.length, tab: 'projects', icon: 'folder-git-2' },
+        { label: 'Experience', count: d.experience.length, tab: 'experience', icon: 'briefcase' },
+        { label: 'Education', count: d.education.length, tab: 'education', icon: 'graduation-cap' },
+        { label: 'Skills', count: d.skills.length, tab: 'skills', icon: 'sliders' },
+        { label: 'Certificates', count: d.certificates.length, tab: 'certificates', icon: 'award' },
+        { label: 'Unread Messages', count: unread, tab: 'messages', icon: 'inbox' },
+      ];
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h1 class="font-heading text-2xl font-bold">Dashboard Overview</h1>
+              <p class="text-sm text-muted">Edit any section, upload photos, or change your theme without writing code.</p>
+            </div>
+            <span class="self-start text-xs font-semibold px-3 py-1.5 rounded-full bg-accent-soft text-accent">
+              ${APP_MODE === 'server' ? 'Connected to SQLite Database' : 'Live Preview (Browser Storage)'}
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+            ${stats
+              .map(
+                (st) => `
+              <button data-action="admin-tab" data-tab="${st.tab}" class="surface p-5 text-left hover:border-slate-400 transition">
+                <div class="flex items-center justify-between mb-3">
+                  <div class="p-2 rounded-lg bg-accent-soft text-accent"><i data-lucide="${st.icon}" class="w-4 h-4"></i></div>
+                  <i data-lucide="arrow-up-right" class="w-4 h-4 text-muted"></i>
+                </div>
+                <div class="text-2xl font-heading font-bold">${st.count}</div>
+                <div class="text-xs text-muted mt-0.5">${st.label}</div>
+              </button>`
+              )
+              .join('')}
+          </div>
+
+          <div class="surface p-6">
+            <h2 class="font-heading font-bold text-base mb-3">Quick Actions</h2>
+            <div class="flex flex-wrap gap-2.5">
+              <button data-action="admin-tab" data-tab="profile" class="btn-outline px-4 py-2 text-xs font-semibold flex items-center gap-1.5"><i data-lucide="camera" class="w-3.5 h-3.5 text-accent"></i>Update Profile Photo</button>
+              <button data-action="admin-tab" data-tab="appearance" class="btn-outline px-4 py-2 text-xs font-semibold flex items-center gap-1.5"><i data-lucide="palette" class="w-3.5 h-3.5 text-accent"></i>Customize Colors &amp; Fonts</button>
+              <button data-action="open-item-modal" data-collection="projects" class="btn-accent px-4 py-2 text-xs font-semibold flex items-center gap-1.5"><i data-lucide="plus" class="w-3.5 h-3.5"></i>Add New Project</button>
+              <button data-action="export-json" class="btn-outline px-4 py-2 text-xs font-semibold flex items-center gap-1.5"><i data-lucide="download" class="w-3.5 h-3.5"></i>Export JSON Backup</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAdminProfile() {
+      const p = state.data.profile;
+      return `
+        <div class="space-y-6">
+          <div>
+            <h1 class="font-heading text-2xl font-bold">Profile &amp; Homepage</h1>
+            <p class="text-sm text-muted">Update your photo, headline, contact details, and social links.</p>
+          </div>
+
+          <div class="surface p-6 flex flex-col sm:flex-row items-center gap-6">
+            ${renderAvatar('w-24 h-24', 'text-2xl')}
+            <div class="space-y-2 text-center sm:text-left">
+              <div class="font-heading font-semibold text-sm">Profile Picture</div>
+              <p class="text-xs text-muted">Upload a PNG, JPG, or WebP image (saved permanently).</p>
+              <div class="flex flex-wrap justify-center sm:justify-start gap-2 pt-1">
+                <label class="btn-accent px-3.5 py-2 text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5">
+                  <i data-lucide="upload" class="w-3.5 h-3.5"></i> Upload Photo
+                  <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="hidden" id="profile-avatar-input" />
+                </label>
+                ${p.avatarUrl ? `<button type="button" data-action="remove-avatar" class="btn-outline px-3.5 py-2 text-xs font-semibold text-rose-600">Remove Photo</button>` : ''}
+              </div>
+            </div>
+          </div>
+
+          <form id="admin-profile-form" class="surface p-6 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold mb-1.5">Full Name</label>
+                <input name="fullName" required class="field-input" value="${esc(p.fullName)}" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1.5">Monogram Initials (2 letters)</label>
+                <input name="initials" maxlength="3" class="field-input" value="${esc(p.initials)}" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1.5">Role / Title</label>
+                <input name="role" class="field-input" value="${esc(p.role)}" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1.5">Availability Status Pill</label>
+                <input name="availability" class="field-input" value="${esc(p.availability)}" placeholder="e.g. Open to new roles" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold mb-1.5">Homepage Introduction</label>
+              <textarea name="tagline" rows="3" class="field-input">${esc(p.tagline)}</textarea>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-semibold mb-1.5">Email</label>
+                <input name="email" type="email" class="field-input" value="${esc(p.email)}" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1.5">Phone</label>
+                <input name="phone" class="field-input" value="${esc(p.phone)}" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1.5">Location</label>
+                <input name="location" class="field-input" value="${esc(p.location)}" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-theme">
+              <div>
+                <label class="block text-xs font-semibold mb-1.5">LinkedIn URL</label>
+                <input name="linkedinUrl" class="field-input" value="${esc(p.linkedinUrl)}" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1.5">Website URL</label>
+                <input name="websiteUrl" class="field-input" value="${esc(p.websiteUrl)}" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1.5">Resume / CV Link (Optional)</label>
+                <input name="resumeUrl" class="field-input" value="${esc(p.resumeUrl)}" placeholder="https://..." />
+              </div>
+            </div>
+
+            <div class="pt-2">
+              <button type="submit" class="btn-accent px-5 py-2.5 text-sm font-semibold">Save Profile Changes</button>
+            </div>
+          </form>
+        </div>
+      `;
+    }
+
+    function renderAdminAbout() {
+      const p = state.data.profile;
+      const highlights = Array.isArray(p.highlights) ? p.highlights : [];
+      return `
+        <div class="space-y-6">
+          <div>
+            <h1 class="font-heading text-2xl font-bold">About Me</h1>
+            <p class="text-sm text-muted">Customize your bio narrative and key highlight cards.</p>
+          </div>
+
+          <form id="admin-about-form" class="surface p-6 space-y-4">
+            <div>
+              <label class="block text-xs font-semibold mb-1.5">About Page Headline</label>
+              <input name="aboutHeadline" class="field-input" value="${esc(p.aboutHeadline)}" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1.5">Biography (Separate paragraphs with a blank line)</label>
+              <textarea name="aboutBio" rows="6" class="field-input">${esc(p.aboutBio)}</textarea>
+            </div>
+            <button type="submit" class="btn-accent px-5 py-2.5 text-sm font-semibold">Save About Content</button>
+          </form>
+
+          <div class="surface p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="font-heading font-bold text-base">Highlight Cards</h2>
+              <button data-action="add-highlight" class="btn-outline px-3 py-1.5 text-xs font-semibold flex items-center gap-1"><i data-lucide="plus" class="w-3.5 h-3.5"></i>Add Card</button>
+            </div>
+            <div class="space-y-3">
+              ${highlights
+                .map(
+                  (h, idx) => `
+                <div class="flex flex-col sm:flex-row gap-2 items-center surface-2 p-3">
+                  <input data-hl-idx="${idx}" data-hl-field="label" class="field-input sm:w-1/3" value="${esc(h.label)}" placeholder="Label (e.g. Focus)" />
+                  <input data-hl-idx="${idx}" data-hl-field="value" class="field-input flex-1" value="${esc(h.value)}" placeholder="Value" />
+                  <button type="button" data-action="remove-highlight" data-idx="${idx}" class="btn-outline p-2 text-rose-600" aria-label="Remove"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                </div>`
+                )
+                .join('')}
+            </div>
+            <button type="button" data-action="save-highlights" class="btn-accent px-4 py-2 text-xs font-semibold">Save Highlight Cards</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAdminCollection(collection, title, addLabel) {
+      const items = state.data[collection] || [];
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h1 class="font-heading text-2xl font-bold">${title}</h1>
+              <p class="text-sm text-muted">Add, edit, or delete ${title.toLowerCase()} entries.</p>
+            </div>
+            <button data-action="open-item-modal" data-collection="${collection}" class="btn-accent px-4 py-2 text-xs sm:text-sm font-semibold flex items-center gap-1.5 self-start">
+              <i data-lucide="plus" class="w-4 h-4"></i> ${addLabel}
+            </button>
+          </div>
+
+          ${
+            items.length
+              ? `<div class="space-y-3">
+                  ${items
+                    .map((item) => {
+                      const primary = item.title || item.degree || item.role || item.name || 'Untitled';
+                      const secondary = item.company || item.institution || item.issuer || item.category || '';
+                      const meta = item.period || item.issueDate || (item.level != null ? `${item.level}%` : '');
+                      return `
+                        <div class="surface p-4 flex items-center justify-between gap-4">
+                          <div class="min-w-0">
+                            <div class="font-heading font-semibold text-sm truncate">${esc(primary)}</div>
+                            <div class="text-xs text-muted truncate">${esc(secondary)}${meta ? ` · ${esc(meta)}` : ''}</div>
+                          </div>
+                          <div class="flex items-center gap-2 shrink-0">
+                            <button data-action="open-item-modal" data-collection="${collection}" data-id="${item.id}" class="btn-outline px-3 py-1.5 text-xs font-semibold flex items-center gap-1">
+                              <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Edit
+                            </button>
+                            <button data-action="confirm-delete" data-collection="${collection}" data-id="${item.id}" data-label="${esc(primary)}" class="btn-outline px-2.5 py-1.5 text-xs font-semibold text-rose-600 dark:text-rose-400" aria-label="Delete">
+                              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                          </div>
+                        </div>
+                      `;
+                    })
+                    .join('')}
+                </div>`
+              : `<div class="surface p-10 text-center text-muted text-sm">No entries yet. Click "${addLabel}" to create one.</div>`
+          }
+        </div>
+      `;
+    }
+
+    function renderAdminAppearance() {
+      const s = state.data.settings;
+      return `
+        <div class="space-y-6">
+          <div>
+            <h1 class="font-heading text-2xl font-bold">Appearance &amp; Layout</h1>
+            <p class="text-sm text-muted">Change website colors, typography, card style, and page layout live.</p>
+          </div>
+
+          <!-- Accent Color -->
+          <div class="surface p-6 space-y-4">
+            <h2 class="font-heading font-bold text-base">Brand Accent Color</h2>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              ${ACCENT_PRESETS.map(
+                (pr) => `
+                <button data-action="set-accent" data-color="${pr.color}" data-preset="${pr.id}" class="p-3 rounded-xl border text-left flex items-center gap-3 transition ${
+                  s.accentColor.toLowerCase() === pr.color.toLowerCase() ? 'border-2' : 'border-theme'
+                }" style="${s.accentColor.toLowerCase() === pr.color.toLowerCase() ? `border-color:${pr.color}; background:${hexToRgba(pr.color, 0.08)};` : ''}">
+                  <span class="w-6 h-6 rounded-full shrink-0 shadow-sm" style="background:${pr.color};"></span>
+                  <span class="text-xs font-semibold">${pr.name}</span>
+                </button>`
+              ).join('')}
+            </div>
+            <div class="flex items-center gap-3 pt-2">
+              <label class="text-xs font-semibold">Custom Hex Color:</label>
+              <input type="color" id="custom-accent-picker" value="${esc(s.accentColor)}" class="w-10 h-9 rounded cursor-pointer border border-theme bg-transparent" />
+              <span class="font-mono text-xs text-muted">${esc(s.accentColor)}</span>
+            </div>
+          </div>
+
+          <!-- Font Pairings -->
+          <div class="surface p-6 space-y-4">
+            <h2 class="font-heading font-bold text-base">Typography Pairing</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${FONT_PAIRINGS.map(
+                (fp) => `
+                <button data-action="set-setting" data-key="fontPairing" data-val="${fp.id}" class="p-4 rounded-xl border text-left transition ${
+                  s.fontPairing === fp.id ? 'border-2 bg-accent-soft' : 'border-theme'
+                }" style="${s.fontPairing === fp.id ? 'border-color: var(--accent);' : ''}">
+                  <div class="font-bold text-base" style="font-family: ${fp.heading};">${fp.name}</div>
+                  <div class="text-xs text-muted mt-0.5">${fp.desc}</div>
+                </button>`
+              ).join('')}
+            </div>
+          </div>
+
+          <!-- Website Layout -->
+          <div class="surface p-6 space-y-4">
+            <h2 class="font-heading font-bold text-base">Website Layout</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              ${LAYOUT_OPTIONS.map(
+                (lo) => `
+                <button data-action="set-setting" data-key="layout" data-val="${lo.id}" class="p-4 rounded-xl border text-left transition ${
+                  s.layout === lo.id ? 'border-2 bg-accent-soft' : 'border-theme'
+                }" style="${s.layout === lo.id ? 'border-color: var(--accent);' : ''}">
+                  <div class="font-heading font-semibold text-sm">${lo.name}</div>
+                  <div class="text-xs text-muted mt-1">${lo.desc}</div>
+                </button>`
+              ).join('')}
+            </div>
+          </div>
+
+          <!-- Radius & Default Mode -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="surface p-6 space-y-3">
+              <h2 class="font-heading font-bold text-base">Corner Style</h2>
+              <div class="flex gap-2">
+                ${RADIUS_OPTIONS.map(
+                  (ro) => `
+                  <button data-action="set-setting" data-key="radius" data-val="${ro.id}" class="flex-1 py-2 text-xs font-semibold ${
+                    s.radius === ro.id ? 'btn-accent' : 'btn-outline'
+                  }">${ro.name}</button>`
+                ).join('')}
+              </div>
+            </div>
+            <div class="surface p-6 space-y-3">
+              <h2 class="font-heading font-bold text-base">Default Theme Mode</h2>
+              <div class="flex gap-2">
+                ${['light', 'dark'].map(
+                  (tm) => `
+                  <button data-action="set-default-theme" data-val="${tm}" class="flex-1 py-2 text-xs font-semibold capitalize ${
+                    s.defaultTheme === tm ? 'btn-accent' : 'btn-outline'
+                  }">${tm} Mode</button>`
+                ).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Background Earth Image Settings -->
+          <div class="surface p-6 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h2 class="font-heading font-bold text-base">Background Earth Image</h2>
+                <p class="text-xs text-muted mt-0.5">Display a subtle rotating Earth image in the background or upload your own custom image.</p>
+              </div>
+              <div class="flex gap-2 shrink-0">
+                <button data-action="set-earth-bg" data-val="true" class="px-4 py-2 text-xs font-semibold ${s.showEarthBg !== false ? 'btn-accent' : 'btn-outline'}">On</button>
+                <button data-action="set-earth-bg" data-val="false" class="px-4 py-2 text-xs font-semibold ${s.showEarthBg === false ? 'btn-accent' : 'btn-outline'}">Off</button>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5 pt-2 border-t border-theme">
+              <label class="btn-outline px-3.5 py-2 text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5">
+                <i data-lucide="image" class="w-3.5 h-3.5 text-accent"></i> Upload Custom Background Image
+                <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" id="earth-bg-file-input" class="hidden" />
+              </label>
+              ${s.earthBgUrl ? `<button type="button" data-action="reset-earth-img" class="btn-outline px-3.5 py-2 text-xs font-semibold">Reset to Default Earth</button>` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAdminMessages() {
+      const msgs = state.messages || [];
+      return `
+        <div class="space-y-6">
+          <div>
+            <h1 class="font-heading text-2xl font-bold">Contact Messages</h1>
+            <p class="text-sm text-muted">Submissions from your public Contact page.</p>
+          </div>
+          ${
+            msgs.length
+              ? `<div class="space-y-3">
+                  ${msgs
+                    .map(
+                      (m) => `
+                    <article class="surface p-5 space-y-2 ${!Number(m.is_read) ? 'border-l-4' : ''}" style="${!Number(m.is_read) ? 'border-left-color: var(--accent);' : ''}">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <span class="font-heading font-bold text-sm">${esc(m.name)}</span>
+                          <span class="text-xs text-muted ml-2">${esc(m.email)}</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                          <button data-action="toggle-msg-read" data-id="${m.id}" data-read="${Number(m.is_read) ? 0 : 1}" class="btn-outline px-2.5 py-1 text-xs font-medium">
+                            ${Number(m.is_read) ? 'Mark Unread' : 'Mark Read'}
+                          </button>
+                          <button data-action="delete-msg" data-id="${m.id}" class="btn-outline p-1.5 text-rose-600" aria-label="Delete message">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                          </button>
+                        </div>
+                      </div>
+                      ${m.subject ? `<div class="text-xs font-semibold text-accent">${esc(m.subject)}</div>` : ''}
+                      <p class="text-sm text-muted whitespace-pre-line">${esc(m.body)}</p>
+                    </article>`
+                    )
+                    .join('')}
+                </div>`
+              : `<div class="surface p-10 text-center text-muted text-sm">No messages yet. Try submitting the Contact form on your public site.</div>`
+          }
+        </div>
+      `;
+    }
+
+    function renderAdminSecurity() {
+      return `
+        <div class="space-y-6">
+          <div>
+            <h1 class="font-heading text-2xl font-bold">Account &amp; Database Backup</h1>
+            <p class="text-sm text-muted">Update your admin credentials or export/import a complete JSON snapshot.</p>
+          </div>
+
+          <form id="admin-password-form" class="surface p-6 space-y-4 max-w-xl">
+            <h2 class="font-heading font-bold text-base">Change Admin Credentials</h2>
+            <div>
+              <label class="block text-xs font-semibold mb-1.5">Admin Username</label>
+              <input name="newUsername" required class="field-input" value="${esc(state.user?.username || 'admin')}" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1.5">Current Password</label>
+              <input name="currentPassword" type="password" required class="field-input" placeholder="Enter current password" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1.5">New Password (min 6 characters)</label>
+              <input name="newPassword" type="password" minlength="6" required class="field-input" placeholder="Choose a strong password" />
+            </div>
+            <button type="submit" class="btn-accent px-5 py-2.5 text-sm font-semibold">Update Credentials</button>
+          </form>
+
+          <div class="surface p-6 space-y-4 max-w-xl">
+            <h2 class="font-heading font-bold text-base">Backup &amp; Restore</h2>
+            <p class="text-xs text-muted">Export your entire portfolio (profile, settings, projects, education, skills, experience, certificates) as a JSON file, or restore from a previous backup.</p>
+            <div class="flex flex-wrap gap-3">
+              <button data-action="export-json" class="btn-outline px-4 py-2 text-xs font-semibold flex items-center gap-1.5">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i> Export JSON Backup
+              </button>
+              <label class="btn-outline px-4 py-2 text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i> Import JSON Backup
+                <input type="file" accept="application/json" id="import-json-input" class="hidden" />
+              </label>
+              <button data-action="confirm-reset" class="btn-outline px-4 py-2 text-xs font-semibold text-rose-600 flex items-center gap-1.5">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset to Defaults
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderModal() {
+      const root = document.getElementById('modal-root');
+      if (!state.modal) {
+        root.classList.add('hidden');
+        root.classList.remove('flex');
+        root.innerHTML = '';
+        return;
+      }
+      root.classList.remove('hidden');
+      root.classList.add('flex');
+
+      const { type, payload } = state.modal;
+
+      if (type === 'view-project') {
+        const proj = payload;
+        const tags = (proj.tags || '').split(',').map((t) => t.trim()).filter(Boolean);
+        root.innerHTML = `
+          <div class="surface w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl fade-in">
+            ${renderProjectArtwork(proj)}
+            <div class="p-6 space-y-4">
+              <div class="flex items-start justify-between gap-4">
+                <div>
+                  <span class="text-xs font-semibold text-accent">${esc(proj.category)}</span>
+                  <h2 class="font-heading text-2xl font-bold mt-0.5">${esc(proj.title)}</h2>
+                </div>
+                <button data-action="close-modal" class="btn-outline p-2" aria-label="Close"><i data-lucide="x" class="w-4 h-4"></i></button>
+              </div>
+              <p class="text-sm text-muted leading-relaxed whitespace-pre-line">${esc(proj.description || proj.summary)}</p>
+              ${tags.length ? `<div class="flex flex-wrap gap-1.5">${tags.map((t) => `<span class="px-2.5 py-1 text-xs surface-2 text-muted font-medium">${esc(t)}</span>`).join('')}</div>` : ''}
+              <div class="flex flex-wrap gap-3 pt-3 border-t border-theme">
+                ${proj.liveUrl ? `<a href="${esc(proj.liveUrl)}" target="_blank" rel="noopener noreferrer" class="btn-accent px-4 py-2 text-xs font-semibold flex items-center gap-1.5">Live Demo <i data-lucide="external-link" class="w-3.5 h-3.5"></i></a>` : ''}
+                ${proj.repoUrl ? `<a href="${esc(proj.repoUrl)}" target="_blank" rel="noopener noreferrer" class="btn-outline px-4 py-2 text-xs font-semibold flex items-center gap-1.5"><i data-lucide="code-2" class="w-3.5 h-3.5"></i>Source Code</a>` : ''}
+                <button data-action="close-modal" class="btn-outline px-4 py-2 text-xs font-semibold ml-auto">Close</button>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (type === 'confirm-delete') {
+        root.innerHTML = `
+          <div class="surface w-full max-w-sm p-6 shadow-2xl fade-in space-y-4">
+            <h2 class="font-heading text-lg font-bold">Confirm Deletion</h2>
+            <p class="text-sm text-muted">Are you sure you want to permanently delete <strong>${esc(payload.label)}</strong>?</p>
+            <div class="flex justify-end gap-2 pt-2">
+              <button data-action="close-modal" class="btn-outline px-4 py-2 text-xs font-semibold">Cancel</button>
+              <button data-action="execute-delete" data-collection="${payload.collection}" data-id="${payload.id}" class="px-4 py-2 text-xs font-semibold rounded-lg bg-rose-600 text-white hover:bg-rose-700">Delete</button>
+            </div>
+          </div>
+        `;
+      } else if (type === 'confirm-reset') {
+        root.innerHTML = `
+          <div class="surface w-full max-w-sm p-6 shadow-2xl fade-in space-y-4">
+            <h2 class="font-heading text-lg font-bold">Reset Portfolio Data?</h2>
+            <p class="text-sm text-muted">This will replace your current portfolio entries and theme settings with the clean starter template.</p>
+            <div class="flex justify-end gap-2 pt-2">
+              <button data-action="close-modal" class="btn-outline px-4 py-2 text-xs font-semibold">Cancel</button>
+              <button data-action="execute-reset" class="px-4 py-2 text-xs font-semibold rounded-lg bg-rose-600 text-white hover:bg-rose-700">Reset Defaults</button>
+            </div>
+          </div>
+        `;
+      } else if (type === 'edit-item') {
+        const { collection, item } = payload;
+        const isEdit = Boolean(item && item.id);
+        const v = item || {};
+        let fieldsHtml = '';
+        if (collection === 'education') {
+          fieldsHtml = `
+            <div><label class="block text-xs font-semibold mb-1">Degree / Program *</label><input name="degree" required class="field-input" value="${esc(v.degree || '')}" /></div>
+            <div><label class="block text-xs font-semibold mb-1">Institution *</label><input name="institution" required class="field-input" value="${esc(v.institution || '')}" /></div>
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="block text-xs font-semibold mb-1">Period</label><input name="period" class="field-input" value="${esc(v.period || '')}" placeholder="2020 — 2024" /></div>
+              <div><label class="block text-xs font-semibold mb-1">Grade / Honors</label><input name="grade" class="field-input" value="${esc(v.grade || '')}" /></div>
+            </div>
+            <div><label class="block text-xs font-semibold mb-1">Location</label><input name="location" class="field-input" value="${esc(v.location || '')}" /></div>
+            <div><label class="block text-xs font-semibold mb-1">Description</label><textarea name="description" rows="3" class="field-input">${esc(v.description || '')}</textarea></div>
+          `;
+        } else if (collection === 'skills') {
+          fieldsHtml = `
+            <div><label class="block text-xs font-semibold mb-1">Skill Name *</label><input name="name" required class="field-input" value="${esc(v.name || '')}" /></div>
+            <div><label class="block text-xs font-semibold mb-1">Category *</label><input name="category" required class="field-input" value="${esc(v.category || 'Frontend')}" placeholder="Frontend, Backend, Design..." /></div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Proficiency: <span id="skill-level-val">${Number(v.level ?? 85)}%</span></label>
+              <input name="level" type="range" min="10" max="100" value="${Number(v.level ?? 85)}" class="w-full accent-indigo-600" id="skill-level-range" />
+            </div>
+          `;
+        } else if (collection === 'projects') {
+          fieldsHtml = `
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label class="block text-xs font-semibold mb-1">Project Title *</label><input name="title" required class="field-input" value="${esc(v.title || '')}" /></div>
+              <div><label class="block text-xs font-semibold mb-1">Category</label><input name="category" class="field-input" value="${esc(v.category || 'Full-Stack')}" /></div>
+            </div>
+            <div><label class="block text-xs font-semibold mb-1">Short Summary *</label><input name="summary" required class="field-input" value="${esc(v.summary || '')}" /></div>
+            <div><label class="block text-xs font-semibold mb-1">Full Description</label><textarea name="description" rows="3" class="field-input">${esc(v.description || '')}</textarea></div>
+            <div><label class="block text-xs font-semibold mb-1">Tech Tags (comma-separated)</label><input name="tags" class="field-input" value="${esc(v.tags || '')}" placeholder="React, Python, SQLite" /></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label class="block text-xs font-semibold mb-1">Live Demo URL</label><input name="liveUrl" class="field-input" value="${esc(v.liveUrl || '')}" /></div>
+              <div><label class="block text-xs font-semibold mb-1">Source Code URL</label><input name="repoUrl" class="field-input" value="${esc(v.repoUrl || '')}" /></div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Cover Image</label>
+              <input type="hidden" name="imageUrl" id="modal-image-url" value="${esc(v.imageUrl || '')}" />
+              <div class="flex items-center gap-3">
+                <label class="btn-outline px-3 py-1.5 text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5">
+                  <i data-lucide="image" class="w-3.5 h-3.5"></i> Upload Image
+                  <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" id="modal-image-file" class="hidden" />
+                </label>
+                <span id="modal-image-status" class="text-xs text-muted">${v.imageUrl ? 'Image attached' : 'Using clean vector cover'}</span>
+              </div>
+            </div>
+            <label class="flex items-center gap-2 text-xs font-semibold cursor-pointer">
+              <input type="checkbox" name="featured" ${Number(v.featured) === 1 ? 'checked' : ''} class="rounded" />
+              Feature this project on the Homepage
+            </label>
+          `;
+        } else if (collection === 'experience') {
+          fieldsHtml = `
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label class="block text-xs font-semibold mb-1">Role / Title *</label><input name="role" required class="field-input" value="${esc(v.role || '')}" /></div>
+              <div><label class="block text-xs font-semibold mb-1">Company *</label><input name="company" required class="field-input" value="${esc(v.company || '')}" /></div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label class="block text-xs font-semibold mb-1">Period</label><input name="period" class="field-input" value="${esc(v.period || '')}" placeholder="2023 — Present" /></div>
+              <div><label class="block text-xs font-semibold mb-1">Location</label><input name="location" class="field-input" value="${esc(v.location || '')}" /></div>
+            </div>
+            <div><label class="block text-xs font-semibold mb-1">Key Achievements / Description</label><textarea name="description" rows="4" class="field-input">${esc(v.description || '')}</textarea></div>
+          `;
+        } else if (collection === 'certificates') {
+          fieldsHtml = `
+            <div><label class="block text-xs font-semibold mb-1">Certificate Title *</label><input name="title" required class="field-input" value="${esc(v.title || '')}" /></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label class="block text-xs font-semibold mb-1">Issuing Organization *</label><input name="issuer" required class="field-input" value="${esc(v.issuer || '')}" /></div>
+              <div><label class="block text-xs font-semibold mb-1">Issue Date</label><input name="issueDate" class="field-input" value="${esc(v.issueDate || '')}" placeholder="2025" /></div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label class="block text-xs font-semibold mb-1">Credential ID</label><input name="credentialId" class="field-input" value="${esc(v.credentialId || '')}" /></div>
+              <div><label class="block text-xs font-semibold mb-1">Verification URL</label><input name="credentialUrl" class="field-input" value="${esc(v.credentialUrl || '')}" /></div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Certificate Image (Optional)</label>
+              <input type="hidden" name="imageUrl" id="modal-image-url" value="${esc(v.imageUrl || '')}" />
+              <div class="flex items-center gap-3">
+                <label class="btn-outline px-3 py-1.5 text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5">
+                  <i data-lucide="image" class="w-3.5 h-3.5"></i> Upload Image
+                  <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" id="modal-image-file" class="hidden" />
+                </label>
+                <span id="modal-image-status" class="text-xs text-muted">${v.imageUrl ? 'Image attached' : 'No image uploaded'}</span>
+              </div>
+            </div>
+          `;
+        }
+
+        root.innerHTML = `
+          <div class="surface w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 shadow-2xl fade-in">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="font-heading text-lg font-bold capitalize">${isEdit ? 'Edit' : 'Add'} ${collection.slice(0, -1) === 'certificat' ? 'Certificate' : collection}</h2>
+              <button data-action="close-modal" class="btn-outline p-1.5" aria-label="Close"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <form id="item-modal-form" data-collection="${collection}" data-id="${isEdit ? v.id : ''}" class="space-y-3.5">
+              ${fieldsHtml}
+              <div class="flex justify-end gap-2 pt-3 border-t border-theme">
+                <button type="button" data-action="close-modal" class="btn-outline px-4 py-2 text-xs font-semibold">Cancel</button>
+                <button type="submit" class="btn-accent px-5 py-2 text-xs font-semibold">${isEdit ? 'Save Changes' : 'Create Entry'}</button>
+              </div>
+            </form>
+          </div>
+        `;
+      }
+
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function renderPublicSite() {
+      const isSidebar = state.data.settings.layout === 'sidebar';
+      let pageHtml = '';
+      switch (state.route) {
+        case 'home': pageHtml = renderHomePage(); break;
+        case 'about': pageHtml = renderAboutPage(); break;
+        case 'education': pageHtml = renderEducationPage(); break;
+        case 'skills': pageHtml = renderSkillsPage(); break;
+        case 'projects': pageHtml = renderProjectsPage(); break;
+        case 'experience': pageHtml = renderExperiencePage(); break;
+        case 'certificates': pageHtml = renderCertificatesPage(); break;
+        case 'contact': pageHtml = renderContactPage(); break;
+        default: pageHtml = renderHomePage(); break;
+      }
+
+      return `
+        ${renderTopNav()}
+        <div class="flex-1 flex ${isSidebar ? 'lg:flex-row flex-col' : 'flex-col'}">
+          ${isSidebar ? renderDesktopSidebar() : ''}
+          <div class="flex-1 flex flex-col min-w-0">
+            <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 pb-16">
+              ${pageHtml}
+            </main>
+            <footer class="border-t border-theme py-6 px-4 sm:px-6 text-xs text-muted">
+              <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+                <span>&copy; ${new Date().getFullYear()} ${esc(state.data.profile.fullName)}. All rights reserved.</span>
+                <button data-action="nav" data-route="admin" class="hover:text-accent font-medium">Admin Dashboard</button>
+              </div>
+            </footer>
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      applyDesignTokens();
+      const app = document.getElementById('app');
+      if (state.route === 'admin') {
+        app.innerHTML = state.authenticated ? renderAdminDashboard() : renderAdminLogin();
+      } else {
+        app.innerHTML = renderPublicSite();
+      }
+      renderModal();
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error('Failed to read file'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // Global delegated click handling
+    document.addEventListener('click', async (e) => {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) {
+        if (e.target === document.getElementById('modal-root')) {
+          state.modal = null;
+          renderModal();
+        }
+        return;
+      }
+      const action = btn.dataset.action;
+
+      if (action === 'nav') {
+        const target = btn.dataset.route;
+        state.route = target;
+        state.mobileMenuOpen = false;
+        window.location.hash = target;
+        if (target === 'admin' && state.authenticated) {
+          state.messages = await StoreAdapter.loadMessages();
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        render();
+      } else if (action === 'toggle-theme') {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        SafeStore.set('portfolio_cms_theme_v1', state.theme);
+        render();
+      } else if (action === 'toggle-mobile-menu') {
+        state.mobileMenuOpen = !state.mobileMenuOpen;
+        render();
+      } else if (action === 'toggle-admin-sidebar') {
+        state.adminSidebarOpen = !state.adminSidebarOpen;
+        render();
+      } else if (action === 'toggle-pw-vis') {
+        state.showPassword = !state.showPassword;
+        render();
+      } else if (action === 'filter-projects') {
+        state.projectFilter = btn.dataset.category;
+        render();
+      } else if (action === 'filter-skills') {
+        state.skillFilter = btn.dataset.category;
+        render();
+      } else if (action === 'view-project') {
+        const proj = state.data.projects.find((p) => Number(p.id) === Number(btn.dataset.id));
+        if (proj) {
+          state.modal = { type: 'view-project', payload: proj };
+          renderModal();
+        }
+      } else if (action === 'close-modal') {
+        state.modal = null;
+        renderModal();
+      } else if (action === 'admin-tab') {
+        state.adminTab = btn.dataset.tab;
+        state.adminSidebarOpen = false;
+        if (state.adminTab === 'messages') {
+          state.messages = await StoreAdapter.loadMessages();
+        }
+        render();
+      } else if (action === 'admin-logout') {
+        await StoreAdapter.logout();
+        state.authenticated = false;
+        state.user = null;
+        state.route = 'home';
+        window.location.hash = 'home';
+        showToast('Signed out of Admin Dashboard', 'info');
+        render();
+      } else if (action === 'remove-avatar') {
+        const updated = { ...state.data.profile, avatarUrl: '' };
+        await StoreAdapter.saveProfile(updated);
+        state.data.profile = updated;
+        showToast('Profile photo removed');
+        render();
+      } else if (action === 'add-highlight') {
+        const list = Array.isArray(state.data.profile.highlights) ? [...state.data.profile.highlights] : [];
+        list.push({ id: `hl-${Date.now()}`, label: 'New Highlight', value: 'Add description' });
+        state.data.profile = { ...state.data.profile, highlights: list };
+        render();
+      } else if (action === 'remove-highlight') {
+        const idx = Number(btn.dataset.idx);
+        const list = (state.data.profile.highlights || []).filter((_, i) => i !== idx);
+        state.data.profile = { ...state.data.profile, highlights: list };
+        await StoreAdapter.saveProfile(state.data.profile);
+        showToast('Highlight removed');
+        render();
+      } else if (action === 'save-highlights') {
+        const inputs = document.querySelectorAll('[data-hl-idx]');
+        const map = {};
+        inputs.forEach((inp) => {
+          const i = Number(inp.dataset.hlIdx);
+          map[i] = map[i] || { id: `hl-${i}` };
+          map[i][inp.dataset.hlField] = inp.value.trim();
+        });
+        const list = Object.values(map).filter((h) => h.label || h.value);
+        state.data.profile = { ...state.data.profile, highlights: list };
+        await StoreAdapter.saveProfile(state.data.profile);
+        showToast('Highlight cards saved');
+        render();
+      } else if (action === 'open-item-modal') {
+        const col = btn.dataset.collection;
+        const id = btn.dataset.id ? Number(btn.dataset.id) : null;
+        const existing = id ? (state.data[col] || []).find((x) => Number(x.id) === id) : null;
+        state.modal = { type: 'edit-item', payload: { collection: col, item: existing } };
+        renderModal();
+      } else if (action === 'confirm-delete') {
+        state.modal = {
+          type: 'confirm-delete',
+          payload: { collection: btn.dataset.collection, id: Number(btn.dataset.id), label: btn.dataset.label },
+        };
+        renderModal();
+      } else if (action === 'execute-delete') {
+        try {
+          await StoreAdapter.deleteItem(btn.dataset.collection, Number(btn.dataset.id));
+          if (APP_MODE === 'server') state.data = await StoreAdapter.loadPortfolio();
+          state.modal = null;
+          showToast('Entry deleted permanently');
+          render();
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      } else if (action === 'set-accent') {
+        const updated = { ...state.data.settings, accentColor: btn.dataset.color, accentPreset: btn.dataset.preset };
+        await StoreAdapter.saveSettings(updated);
+        state.data.settings = updated;
+        showToast('Accent color updated');
+        render();
+      } else if (action === 'set-setting') {
+        const updated = { ...state.data.settings, [btn.dataset.key]: btn.dataset.val };
+        await StoreAdapter.saveSettings(updated);
+        state.data.settings = updated;
+        showToast('Appearance saved');
+        render();
+      } else if (action === 'reset-earth-img') {
+        const updated = { ...state.data.settings, earthBgUrl: '' };
+        await StoreAdapter.saveSettings(updated);
+        state.data.settings = updated;
+        showToast('Restored default Earth background image');
+        render();
+      } else if (action === 'set-earth-bg') {
+        const enabled = btn.dataset.val === 'true';
+        const updated = { ...state.data.settings, showEarthBg: enabled };
+        await StoreAdapter.saveSettings(updated);
+        state.data.settings = updated;
+        showToast(enabled ? 'Background Earth logo enabled' : 'Background Earth logo hidden');
+        render();
+      } else if (action === 'set-default-theme') {
+        const val = btn.dataset.val;
+        const updated = { ...state.data.settings, defaultTheme: val };
+        await StoreAdapter.saveSettings(updated);
+        state.data.settings = updated;
+        state.theme = val;
+        SafeStore.set('portfolio_cms_theme_v1', val);
+        showToast(`Default theme set to ${val}`);
+        render();
+      } else if (action === 'toggle-msg-read') {
+        await StoreAdapter.markMessageRead(Number(btn.dataset.id), Number(btn.dataset.read) === 1);
+        state.messages = await StoreAdapter.loadMessages();
+        render();
+      } else if (action === 'delete-msg') {
+        await StoreAdapter.deleteMessage(Number(btn.dataset.id));
+        state.messages = await StoreAdapter.loadMessages();
+        showToast('Message deleted');
+        render();
+      } else if (action === 'export-json') {
+        const blob = new Blob([JSON.stringify(state.data, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'portfolio-backup.json';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Backup JSON downloaded');
+      } else if (action === 'confirm-reset') {
+        state.modal = { type: 'confirm-reset', payload: {} };
+        renderModal();
+      } else if (action === 'execute-reset') {
+        state.data = await StoreAdapter.importSnapshot(getDefaultData());
+        state.modal = null;
+        showToast('Portfolio reset to defaults');
+        render();
+      }
+    });
+
+    // Delegated form submissions
+    document.addEventListener('submit', async (e) => {
+      const form = e.target;
+      e.preventDefault();
+
+      if (form.id === 'admin-login-form') {
+        const fd = new FormData(form);
+        try {
+          const res = await StoreAdapter.login(fd.get('username'), fd.get('password'));
+          state.authenticated = true;
+          state.user = res.user;
+          state.loginError = '';
+          state.messages = await StoreAdapter.loadMessages();
+          showToast('Welcome back to Admin Dashboard');
+          render();
+        } catch (err) {
+          state.loginError = err.message || 'Invalid credentials';
+          render();
+        }
+      } else if (form.id === 'contact-form') {
+        const fd = new FormData(form);
+        try {
+          await StoreAdapter.submitContact({
+            name: fd.get('name'),
+            email: fd.get('email'),
+            subject: fd.get('subject'),
+            body: fd.get('body'),
+          });
+          form.reset();
+          showToast('Message sent! You can view it in Admin → Messages.');
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      } else if (form.id === 'admin-profile-form') {
+        const fd = new FormData(form);
+        const updated = { ...state.data.profile };
+        for (const [k, v] of fd.entries()) updated[k] = String(v).trim();
+        await StoreAdapter.saveProfile(updated);
+        state.data.profile = updated;
+        showToast('Profile & homepage saved');
+        render();
+      } else if (form.id === 'admin-about-form') {
+        const fd = new FormData(form);
+        const updated = {
+          ...state.data.profile,
+          aboutHeadline: String(fd.get('aboutHeadline') || '').trim(),
+          aboutBio: String(fd.get('aboutBio') || '').trim(),
+        };
+        await StoreAdapter.saveProfile(updated);
+        state.data.profile = updated;
+        showToast('About Me saved');
+        render();
+      } else if (form.id === 'item-modal-form') {
+        const col = form.dataset.collection;
+        const id = form.dataset.id ? Number(form.dataset.id) : null;
+        const fd = new FormData(form);
+        const payload = {};
+        for (const [k, v] of fd.entries()) payload[k] = v;
+        if (col === 'projects') {
+          payload.featured = form.querySelector('[name="featured"]')?.checked ? 1 : 0;
+        }
+        if (col === 'skills') {
+          payload.level = Number(payload.level || 80);
+        }
+        try {
+          if (id) {
+            await StoreAdapter.updateItem(col, id, payload);
+            showToast('Entry updated');
+          } else {
+            await StoreAdapter.createItem(col, payload);
+            showToast('New entry created');
+          }
+          if (APP_MODE === 'server') state.data = await StoreAdapter.loadPortfolio();
+          state.modal = null;
+          render();
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      } else if (form.id === 'admin-password-form') {
+        const fd = new FormData(form);
+        try {
+          const res = await StoreAdapter.changePassword(
+            String(fd.get('currentPassword')),
+            String(fd.get('newUsername')).trim(),
+            String(fd.get('newPassword'))
+          );
+          state.user = { ...state.user, username: res.username };
+          form.reset();
+          showToast('Admin credentials updated');
+          render();
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      }
+    });
+
+    // Delegated input/change handlers (color picker, file uploads, skill slider)
+    document.addEventListener('input', (e) => {
+      if (e.target.id === 'skill-level-range') {
+        const lbl = document.getElementById('skill-level-val');
+        if (lbl) lbl.textContent = `${e.target.value}%`;
+      }
+    });
+
+    document.addEventListener('change', async (e) => {
+      if (e.target.id === 'custom-accent-picker') {
+        const color = e.target.value;
+        const updated = { ...state.data.settings, accentColor: color, accentPreset: 'custom' };
+        await StoreAdapter.saveSettings(updated);
+        state.data.settings = updated;
+        showToast('Custom accent color saved');
+        render();
+      } else if (e.target.id === 'profile-avatar-input' && e.target.files?.[0]) {
+        try {
+          const dataUrl = await readFileAsDataUrl(e.target.files[0]);
+          const url = await StoreAdapter.uploadImage(dataUrl);
+          const updated = { ...state.data.profile, avatarUrl: url };
+          await StoreAdapter.saveProfile(updated);
+          state.data.profile = updated;
+          showToast('Profile photo updated');
+          render();
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      } else if (e.target.id === 'modal-image-file' && e.target.files?.[0]) {
+        try {
+          const dataUrl = await readFileAsDataUrl(e.target.files[0]);
+          const url = await StoreAdapter.uploadImage(dataUrl);
+          const hidden = document.getElementById('modal-image-url');
+          const status = document.getElementById('modal-image-status');
+          if (hidden) hidden.value = url;
+          if (status) status.textContent = 'Image uploaded & ready to save';
+          showToast('Image ready — click Save to apply');
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      } else if (e.target.id === 'earth-bg-file-input' && e.target.files?.[0]) {
+        try {
+          const dataUrl = await readFileAsDataUrl(e.target.files[0]);
+          const url = await StoreAdapter.uploadImage(dataUrl);
+          const updated = { ...state.data.settings, earthBgUrl: url, showEarthBg: true };
+          await StoreAdapter.saveSettings(updated);
+          state.data.settings = updated;
+          showToast('Background image updated');
+          render();
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      } else if (e.target.id === 'import-json-input' && e.target.files?.[0]) {
+        try {
+          const text = await e.target.files[0].text();
+          const parsed = JSON.parse(text);
+          state.data = await StoreAdapter.importSnapshot(parsed);
+          showToast('Portfolio backup imported');
+          render();
+        } catch {
+          showToast('Invalid JSON backup file', 'error');
+        }
+      }
+    });
+
+    window.addEventListener('hashchange', () => {
+      const h = (window.location.hash || '#home').replace('#', '');
+      const valid = [...PUBLIC_PAGES.map((p) => p.id), 'admin'];
+      if (valid.includes(h) && h !== state.route) {
+        state.route = h;
+        render();
+      }
+    });
+
+    async function bootstrap() {
+      try {
+        state.data = await StoreAdapter.loadPortfolio();
+      } catch {
+        state.data = getDefaultData();
+      }
+      const auth = await StoreAdapter.checkAuth();
+      state.authenticated = auth.authenticated;
+      state.user = auth.user;
+      if (state.authenticated) {
+        state.messages = await StoreAdapter.loadMessages();
+      }
+
+      const savedTheme = SafeStore.get('portfolio_cms_theme_v1');
+      state.theme = savedTheme || state.data.settings?.defaultTheme || 'light';
+
+      const initialHash = (window.location.hash || '#home').replace('#', '');
+      const valid = [...PUBLIC_PAGES.map((p) => p.id), 'admin'];
+      if (valid.includes(initialHash)) state.route = initialHash;
+
+      render();
+    }
+
+    bootstrap();
+  </script>
+</body>
+</html>

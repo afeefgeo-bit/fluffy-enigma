@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: personal-portfolio-cms
+    runtime: docker
+    plan: free
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: ADMIN_USERNAME
+        value: admin
+      - key: ADMIN_PASSWORD
+        generateValue: true
+      - key: PORTFOLIO_DB_PATH
+        value: /app/data/portfolio.db
+    disk:
+      name: portfolio-data
+      mountPath: /app/data
+      sizeGB: 1
